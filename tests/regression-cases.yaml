@@ -1,0 +1,101 @@
+# Qoder Cloud Agents KB 回归测试用例
+threshold: 0.85
+
+cases:
+  - id: T01
+    title: Agent 配置与版本控制
+    mode: entity
+    keywords:
+      - "agent"
+      - "model"
+      - "system"
+      - "tools"
+      - "version"
+      - "occ"
+      - "409"
+
+  - id: T02
+    title: Session 生命周期
+    mode: entity
+    keywords:
+      - "session"
+      - "idle"
+      - "processing"
+      - "canceling"
+      - "archived"
+      - "environment"
+
+  - id: T03
+    title: SSE 事件流
+    mode: concept
+    keywords:
+      - "event"
+      - "sse"
+      - "user.message"
+      - "agent.message"
+      - "tool_use"
+      - "tool_result"
+
+  - id: T04
+    title: Memory Store 持久记忆
+    mode: entity
+    keywords:
+      - "memory"
+      - "store"
+      - "entry"
+      - "version"
+      - "persist"
+
+  - id: T05
+    title: 权限模型
+    mode: concept
+    keywords:
+      - "permission"
+      - "allow"
+      - "ask"
+      - "deny"
+      - "tool"
+
+  - id: T06
+    title: 多 Agent 协作
+    mode: concept
+    keywords:
+      - "managed"
+      - "coordinator"
+      - "child"
+      - "thread"
+      - "multiagent"
+
+  - id: T07
+    title: 容器沙箱
+    mode: concept
+    keywords:
+      - "container"
+      - "sandbox"
+      - "environment"
+      - "resource"
+
+  - id: T08
+    title: Vault 密钥管理
+    mode: entity
+    keywords:
+      - "vault"
+      - "secret"
+      - "credential"
+
+  - id: T09
+    title: 文件操作
+    mode: entity
+    keywords:
+      - "file"
+      - "upload"
+      - "download"
+
+  - id: T10
+    title: 快速入门与排障
+    mode: guide
+    keywords:
+      - "quickstart"
+      - "troubleshoot"
+      - "production"
+      - "checklist"
