@@ -1,0 +1,15 @@
+schema_version: 1
+module_path: ""
+title: Qoder 产品知识库与 LLM 维护系统
+scope:
+    - raw/
+    - wiki/
+    - scripts/
+    - tests/
+    - AGENTS.md
+    - SCHEMA.md
+    - SKILL.md
+    - kb-architecture.excalidraw
+source_files: []
+depends_on: []
+related_to: []

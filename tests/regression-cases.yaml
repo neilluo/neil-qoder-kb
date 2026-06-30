@@ -99,3 +99,110 @@ cases:
       - "troubleshoot"
       - "production"
       - "checklist"
+
+  # ===== QoderWake 产品 =====
+
+  - id: T11
+    title: Waker 数字员工
+    mode: entity
+    keywords:
+      - "waker"
+      - "数字员工"
+      - "创建"
+      - "角色"
+      - "控制台"
+      - "19820"
+
+  - id: T12
+    title: 角色模板
+    mode: entity
+    keywords:
+      - "role"
+      - "后端工程师"
+      - "前端工程师"
+      - "测试工程师"
+      - "产品经理"
+      - "自定义"
+
+  - id: T13
+    title: 对话任务
+    mode: concept
+    keywords:
+      - "对话"
+      - "追问"
+      - "审批"
+      - "切换"
+      - "模型"
+      - "产物"
+
+  - id: T14
+    title: 自动触发机制
+    mode: concept
+    keywords:
+      - "定时"
+      - "事件"
+      - "API"
+      - "PAT"
+      - "invoke"
+      - "触发"
+
+  - id: T15
+    title: 群组任务
+    mode: entity
+    keywords:
+      - "群组"
+      - "Leader"
+      - "成员"
+      - "协作"
+      - "拆解"
+      - "汇总"
+
+  - id: T16
+    title: Waker 权限模型
+    mode: concept
+    keywords:
+      - "工具防护"
+      - "文件防护"
+      - "命令注入"
+      - "权限提升"
+      - "审批"
+
+  - id: T17
+    title: Waker 记忆系统
+    mode: concept
+    keywords:
+      - "记忆"
+      - "自动沉淀"
+      - "手动"
+      - "本地"
+      - "长期"
+
+  - id: T18
+    title: 连接器
+    mode: entity
+    keywords:
+      - "连接器"
+      - "GitHub"
+      - "Jira"
+      - "外部"
+
+  - id: T19
+    title: QoderWake 安装部署
+    mode: guide
+    keywords:
+      - "安装"
+      - "macOS"
+      - "Linux"
+      - "curl"
+      - "install.sh"
+
+  - id: T20
+    title: Cloud Agents vs QoderWake 选型
+    mode: comparison
+    keywords:
+      - "cloud"
+      - "本地"
+      - "waker"
+      - "session"
+      - "API"
+      - "GUI"

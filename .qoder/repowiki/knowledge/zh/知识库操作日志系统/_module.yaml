@@ -1,0 +1,12 @@
+schema_version: 1
+module_path: logging_system
+title: 知识库操作日志系统
+scope: []
+source_files:
+    - wiki/log.md
+    - scripts/ingest.sh
+    - SCHEMA.md
+    - AGENTS.md
+    - scripts/sync-docs.sh
+depends_on: []
+related_to: []

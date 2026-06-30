@@ -1,0 +1,12 @@
+schema_version: 1
+module_path: configuration_system
+title: 基于脚本与 LLM 协同的知识库配置系统
+scope: []
+source_files:
+    - scripts/sync-docs.sh
+    - scripts/ingest.sh
+    - SCHEMA.md
+    - tests/regression-cases.yaml
+    - AGENTS.md
+depends_on: []
+related_to: []

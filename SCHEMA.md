@@ -1,46 +1,104 @@
-# Qoder Cloud Agents Wiki 维护规则 (Schema)
+# Qoder Products Wiki 维护规则 (Schema)
 
 > 本文件定义了 wiki/ 目录的结构规范、维护操作和质量标准。
 > 每次 ingest 或 lint 时，qodercli 必须严格遵循本文件的规则。
+> 支持多产品：当前覆盖 Cloud Agents + QoderWake + QoderCLI。
 
 ## 三层架构
 
 ```
-raw/     → 不可变的原始文档镜像（sync-docs.sh 维护，LLM 只读不写）
-wiki/    → LLM 生成并维护的结构化知识（本文件定义的规则）
-SCHEMA.md → 你正在阅读的这份规则文件
+raw/{product}/  → 不可变的原始文档镜像（sync-docs.sh 维护，LLM 只读不写）
+wiki/{product}/ → LLM 生成并维护的结构化知识（本文件定义的规则）
+SCHEMA.md      → 你正在阅读的这份规则文件
 ```
+
+## 产品命名空间规则
+
+每个产品占据独立的命名空间：
+- `raw/{product}/` — 该产品的原始文档
+- `wiki/{product}/` — 该产品的编译知识
+- 每个产品空间内部统一使用 `entities/` `concepts/` `guides/` `comparisons/` 分类
+
+当前产品：
+| 产品 | 命名空间 | 说明 |
+|------|----------|------|
+| Cloud Agents | `cloud-agents` | 云端托管 Agent 沙箱 API |
+| QoderWake | `qoderwake` | 本机部署数字员工团队 |
+| QoderCLI | `qodercli` | 终端 AI Coding Agent（本地交互式开发助手） |
+| Qoder Desktop | `qoderdesktop` | 桌面 Agentic IDE（Editor + Quest 双视图） |
+| QoderWork | `qoderwork` | 桌面端智能工作助手（非编程场景） |
+
+跨产品 [[wikilink]] 规则：文件名必须全局唯一，不同产品的实体名不得冲突。
 
 ## Wiki 目录结构
 
 ```
 wiki/
-├── index.md              # 全量页面索引（必须在每次 ingest 后更新）
+├── index.md              # 多产品全量索引（必须在每次 ingest 后更新）
 ├── log.md                # 操作时间线（append-only）
-├── entities/             # 实体页：一个实体一个文件
-│   ├── agent.md
-│   ├── environment.md
-│   ├── session.md
-│   ├── event.md
-│   ├── skill.md
-│   ├── memory-store.md
-│   ├── vault.md
-│   ├── deployment.md
-│   └── file.md
-├── concepts/             # 概念页：跨实体的通用机制
-│   ├── occ-versioning.md          # 乐观并发控制
-│   ├── session-lifecycle.md       # Session 状态机
-│   ├── sse-event-stream.md        # SSE 协议与事件类型
-│   ├── permission-model.md        # 权限策略模型
-│   ├── managed-agents-threading.md # 多 Agent 线程模型
-│   └── container-sandbox.md       # 容器沙箱与资源限制
-├── guides/               # 操作指南：面向任务的 how-to
-│   ├── quickstart.md
-│   ├── troubleshooting.md
-│   └── production-checklist.md
-└── comparisons/          # 对比分析
-    ├── tools-vs-skills.md
-    └── memory-vs-files.md
+├── inbox.md              # 来源状态机
+├── cloud-agents/         # Cloud Agents 产品
+│   ├── entities/
+│   │   ├── agent.md
+│   │   ├── environment.md
+│   │   ├── session.md
+│   │   ├── event.md
+│   │   ├── skill.md
+│   │   ├── memory-store.md
+│   │   ├── vault.md
+│   │   ├── deployment.md
+│   │   └── file.md
+│   ├── concepts/
+│   │   ├── occ-versioning.md
+│   │   ├── session-lifecycle.md
+│   │   ├── sse-event-stream.md
+│   │   ├── permission-model.md
+│   │   ├── managed-agents-threading.md
+│   │   ├── container-sandbox.md
+│   │   └── outcome-rubric.md
+│   ├── guides/
+│   │   ├── quickstart.md
+│   │   ├── troubleshooting.md
+│   │   └── production-checklist.md
+│   └── comparisons/
+│       ├── tools-vs-skills.md
+│       └── memory-vs-files.md
+├── qoderwake/            # QoderWake 产品
+│   ├── entities/
+│   │   ├── waker.md
+│   │   ├── role.md
+│   │   ├── waker-group.md
+│   │   └── connector.md
+│   ├── concepts/
+│   │   ├── task-types.md
+│   │   ├── automated-trigger.md
+│   │   ├── waker-permission.md
+│   │   └── waker-memory.md
+│   ├── guides/
+│   │   ├── qw-quickstart.md
+│   │   └── waker-config-guide.md
+│   └── comparisons/
+│       ├── task-types-comparison.md
+│       └── cloud-agents-vs-qoderwake.md
+└── qodercli/             # QoderCLI 产品
+    ├── entities/
+    │   ├── cli-session.md
+    │   ├── cli-model.md
+    │   ├── cli-skill.md
+    │   ├── cli-subagent.md
+    │   └── cli-plugin.md
+    ├── concepts/
+    │   ├── cli-permission-model.md
+    │   ├── cli-memory-system.md
+    │   ├── cli-hook-system.md
+    │   ├── cli-tool-mcp.md
+    │   ├── cli-workflow-engine.md
+    │   └── cli-command-system.md
+    ├── guides/
+    │   ├── cli-quickstart.md
+    │   └── cli-cloud-remote.md
+    └── comparisons/
+        └── cli-vs-cloud-agents.md
 ```
 
 ## 页面格式规范

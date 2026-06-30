@@ -1,8 +1,8 @@
 #!/bin/bash
 # =============================================================================
-# Qoder Cloud Agent 知识库自动同步脚本
+# Qoder Products 知识库自动同步脚本
 # 
-# 功能：从官网 https://docs.qoder.com 拉取 Cloud Agents 文档并更新本地知识库
+# 功能：从官网 https://docs.qoder.com 拉取 Cloud Agents + QoderWake 文档并更新本地知识库
 # 建议配置 crontab 每晚 22:00 执行：
 #   0 22 * * * /path/to/sync-docs.sh >> /path/to/sync-docs.log 2>&1
 # =============================================================================
@@ -11,13 +11,14 @@ set -euo pipefail
 
 # 配置
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REFERENCES_DIR="$(cd "$SCRIPT_DIR/../raw" && pwd)"
-BASE_URL="https://docs.qoder.com/zh/cloud-agents"
+KB_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 TEMP_DIR=$(mktemp -d)
 UPDATED=0
 
-# 需要同步的文档页面映射：本地文件名 -> 远程路径
-declare -A DOCS=(
+# ─── Cloud Agents ───
+CA_DIR="${KB_ROOT}/raw/cloud-agents"
+CA_BASE_URL="https://docs.qoder.com/zh/cloud-agents"
+declare -A CA_DOCS=(
   ["overview.md"]="overview"
   ["quickstart.md"]="quickstart"
   ["define-agent.md"]="define-agent"
@@ -35,6 +36,20 @@ declare -A DOCS=(
   ["container-reference.md"]="container-reference"
 )
 
+# ─── QoderWake ───
+QW_DIR="${KB_ROOT}/raw/qoderwake"
+QW_BASE_URL="https://docs.qoder.com/zh/qoderwake"
+declare -A QW_DOCS=(
+  ["overview.md"]="overview"
+  ["installation.md"]="installation"
+  ["create-waker.md"]="create-waker"
+  ["conversation-tasks.md"]="conversation-tasks"
+  ["automated-tasks.md"]="automated-tasks"
+  ["group-tasks.md"]="group-tasks"
+  ["examples.md"]="examples"
+  ["manage-wakers.md"]="manage-wakers"
+)
+
 echo "=========================================="
 echo "知识库同步开始: $(date '+%Y-%m-%d %H:%M:%S')"
 echo "=========================================="
@@ -45,12 +60,28 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# 对每个文档执行检查和更新
-for local_file in "${!DOCS[@]}"; do
-  remote_path="${DOCS[$local_file]}"
-  remote_url="${BASE_URL}/${remote_path}"
-  local_path="${REFERENCES_DIR}/${local_file}"
-  temp_file="${TEMP_DIR}/${local_file}"
+# 通用同步函数
+sync_product() {
+  local product_name="$1"
+  local target_dir="$2"
+  local base_url="$3"
+  shift 3
+  # remaining args are key=value pairs
+  
+  echo ""
+  echo "── 同步产品: ${product_name} ──"
+  mkdir -p "$target_dir"
+}
+
+# 对每个文档执行检查和更新（Cloud Agents）
+echo ""
+echo "── 同步产品: Cloud Agents ──"
+mkdir -p "$CA_DIR"
+for local_file in "${!CA_DOCS[@]}"; do
+  remote_path="${CA_DOCS[$local_file]}"
+  remote_url="${CA_BASE_URL}/${remote_path}"
+  local_path="${CA_DIR}/${local_file}"
+  temp_file="${TEMP_DIR}/ca_${local_file}"
 
   echo ""
   echo "检查: ${local_file} (${remote_url})"
@@ -70,6 +101,43 @@ for local_file in "${!DOCS[@]}"; do
   fi
 
   # 计算 SHA256 对比
+  local_sha=$(shasum -a 256 "$local_path" | cut -d' ' -f1)
+  remote_sha=$(shasum -a 256 "$temp_file" | cut -d' ' -f1)
+
+  if [ "$local_sha" != "$remote_sha" ]; then
+    echo "  🔄 内容有更新，正在同步..."
+    cp "$temp_file" "$local_path"
+    UPDATED=$((UPDATED + 1))
+  else
+    echo "  ✅ 无变化"
+  fi
+done
+
+# 对每个文档执行检查和更新（QoderWake）
+echo ""
+echo "── 同步产品: QoderWake ──"
+mkdir -p "$QW_DIR"
+for local_file in "${!QW_DOCS[@]}"; do
+  remote_path="${QW_DOCS[$local_file]}"
+  remote_url="${QW_BASE_URL}/${remote_path}"
+  local_path="${QW_DIR}/${local_file}"
+  temp_file="${TEMP_DIR}/qw_${local_file}"
+
+  echo ""
+  echo "检查: ${local_file} (${remote_url})"
+
+  if ! curl -sL --fail "${remote_url}" -o "$temp_file" 2>/dev/null; then
+    echo "  ⚠️  下载失败，跳过: ${remote_url}"
+    continue
+  fi
+
+  if [ ! -f "$local_path" ]; then
+    echo "  🆕 新文件，直接写入"
+    cp "$temp_file" "$local_path"
+    UPDATED=$((UPDATED + 1))
+    continue
+  fi
+
   local_sha=$(shasum -a 256 "$local_path" | cut -d' ' -f1)
   remote_sha=$(shasum -a 256 "$temp_file" | cut -d' ' -f1)
 
