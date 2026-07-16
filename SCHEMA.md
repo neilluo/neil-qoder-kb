@@ -126,10 +126,11 @@ wiki/
 
 ## 证据等级标注
 
-每个页面的"来源"段落必须标注证据等级：
+每个页面的“来源”段落必须标注证据等级：
 - `[official-docs]` — 来自 docs.qoder.com 官方文档
 - `[verified-by-api]` — 通过实际 API 调用验证
 - `[user-reported]` — 来自用户反馈/社区报告（需标注日期）
+- `[reverse-engineering]` — 通过安装产物逆向分析（配置文件/DB schema/二进制分析）
 
 ## 交叉引用规则
 
@@ -241,6 +242,13 @@ wiki/
 - 变化：新增 Deployment 相关内容
 - 更新页面：[[agent]], [[deployment]], index.md
 ```
+
+### 自进化机制
+
+知识库支持自动化自我迭代：
+- `scripts/kb-evolve.sh` — 每日自进化脚本（同步/Ingest/Lint/深度进化）
+- `scripts/com.neil.kb-evolve.plist` — macOS launchd 定时任务（每天 09:30）
+- 每周一额外执行深度进化：扫描安装产物变化、识别新知识点、自动创建页面
 
 ## 质量标准
 

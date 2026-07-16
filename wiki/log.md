@@ -1,5 +1,40 @@
 # 操作日志
 
+## [2026-06-30] lint | 逆向分析内容准确性验证 ✅
+
+- 触发：用户要求对 waker-memory.md 和 waker-permission.md 进行实际产物比对验证
+- 方法：直接检查 ~/.qoderwake/ 本地文件、SQLite schema、日志、二进制字符串
+- 发现偏差并修正：
+  1. **存储架构描述误导**：agent.sqlite 实际是 RAG 索引库，非记忆存储 → 修正为多层存储架构说明
+  2. **Tool Guard 规则数**：28条 → 29条（实际计数 dangerous_shell_commands.json）
+  3. **feature-config 开关**：5个 key 本地不存在 → 标注为 [inferred]，加注警告
+  4. **AgentProfileSummarizer**：精确化为 per-agent cron 任务名
+  5. **index.md 中的全角括号编辑错误**：修复
+- 已验证正确的内容：MCP 端点 URL ✓、Header 名 ✓、Hook 链路及 timeout ✓、CLI memory 子命令 ✓、Cron 时间 ✓
+
+## [2026-06-30] ingest | 安装产物逆向分析——知识库深度扩展 ✅
+
+- 触发：用户要求“做大做强”知识库，参考 ATA 文章《从 AI 编程助手到 AI 数字员工平台》的逆向分析方法
+- 来源：本地安装产物逆向工程（~/.qoderwake/ + ~/.qoder/）
+- 方法：4 个并行 subagent 深度扫描（SQLite schema / 安全规则 / 配置文件 / 二进制分析）
+- 创建页面：13 个新 wiki 页
+  - wiki/qoderwake/concepts/waker-tool-guard.md（28条安全规则引擎）
+  - wiki/qoderwake/concepts/waker-hook-lifecycle.md（8阶段 Hook 链）
+  - wiki/qoderwake/concepts/waker-data-model.md（70张表数据模型）
+  - wiki/qoderwake/concepts/qmind-knowledge.md（QMind 知识引擎）
+  - wiki/qoderwake/concepts/waker-trigger-plugins.md（3个触发器插件）
+  - wiki/qoderwake/concepts/waker-identity-system.md（身份卡系统）
+  - wiki/qoderwake/concepts/waker-plugin-system.md（双层插件）
+  - wiki/qoderwake/concepts/waker-observability.md（日志与可观测性）
+  - wiki/qoderwake/entities/waker-daemon.md（Daemon 守护进程）
+  - wiki/qodercli/concepts/cli-cron-system.md（内置 Cron 调度）
+  - wiki/qodercli/concepts/cli-goal-system.md（Goal 自主执行）
+  - wiki/qodercli/concepts/cli-task-tracker.md（任务追踪器）
+  - wiki/qodercli/concepts/cli-canvas-system.md（Canvas/Recipes）
+- 自进化机制：launchd 定时任务（每天 09:30）+ kb-evolve.sh（同步/Ingest/Lint/每周一深度进化）
+- index.md：已更新（+6 个新条目）
+- 证据等级：[reverse-engineering] + [verified-by-api]
+
 ## [2026-06-28] ingest | QoderCLI 斜杠命令实测验证 ✅
 
 - 触发：用户要求对比 Claude Code 命令与 Qoder CLI 命令支持情况

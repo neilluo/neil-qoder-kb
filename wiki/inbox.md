@@ -16,6 +16,8 @@
 
 ## Done（已完成）
 
+- [done] 2026-06-30 | reverse-engineering | 安装产物逆向分析——知识库深度扩展（13 新页） | 本地 ~/.qoderwake/ + ~/.qoder/ | wiki/qoderwake/concepts/waker-tool-guard + waker-hook-lifecycle + waker-data-model + qmind-knowledge + waker-trigger-plugins + waker-identity-system + waker-plugin-system + waker-observability + wiki/qoderwake/entities/waker-daemon + wiki/qodercli/concepts/cli-cron-system + cli-goal-system + cli-task-tracker + cli-canvas-system
+
 - [done] 2026-06-28 | verified-by-api | QoderCLI 斜杠命令实测验证（文档 16 命令，实测 47 命令，Claude Code 94%覆盖） | raw/qodercli/commands.md | wiki/qodercli/concepts/cli-command-system.md
 
 - [done] 2026-06-28 | official-docs | Qoder Desktop Hooks 导入（docs.qoder.com/zh/extensions/hooks） | raw/qoderdesktop/hooks.md | wiki/qoderdesktop/concepts/desktop-hook-system.md
