@@ -1,80 +1,49 @@
-# 权限模型
+# 权限模型（工具权限策略）
 
-> 控制工具调用的运行时权限：允许、询问或拒绝。
+> 控制 Agent 调用工具时是允许、询问还是拒绝。内置工具与 MCP 工具被评估为 `allow`/`ask`/`deny`；client-side 自定义工具始终暂停由客户端执行。
 
 ## 概述
 
-权限模型决定了 Agent 调用工具时平台的行为。通过 `permission_policy` 配置每个工具的权限策略，实现对 Agent 能力的精细控制。当策略为 `ask` 时，Session 会暂停等待客户端确认。
+工具调用的准入由 `permission_policy`（allow / ask / deny）决定。命中 `ask` 时 Session 进入 `requires_action`，需客户端回 `user.tool_confirmation` 才能继续。本页说明策略配置粒度、Pending Action 全流程、相关事件与超时行为。
 
-## 运行时行为
+## 权限策略
 
-| evaluated_permission | 行为 |
-|------|------|
-| `allow` | 平台直接执行工具 |
-| `ask` | Turn 暂停，等待 `user.tool_confirmation` |
-| `deny` | 返回被拒绝的工具结果 |
+在 [[tools]] 的 `configs[].permission_policy.type` 配置：
 
-## 配置方式
+| policy | 运行时 `evaluated_permission` | 行为 |
+|--------|------------------------------|------|
+| `always_allow` | `allow` | 平台直接执行 |
+| `always_ask` | `ask` | 当前 turn 暂停，等待 `user.tool_confirmation` |
+| `always_deny` | `deny` | 平台向 Agent 返回被拒绝的工具结果 |
 
-在 Agent 的 `tools[].configs` 中设置：
+工具调用事件携带 `evaluated_permission`：`agent.tool_use`（内置）、`agent.mcp_tool_use`（MCP，含 `mcp_server_name`）、`agent.custom_tool_use`（自定义，始终由客户端执行，不支持 permission_policy）。`configs[].enabled:false` 会隐藏并拒绝该工具。
 
-```json
-{
-  "tools": [{
-    "type": "agent_toolset_20260401",
-    "enabled_tools": ["Bash", "Read", "Write"],
-    "configs": [
-      {"name": "Read", "permission_policy": {"type": "always_allow"}},
-      {"name": "Write", "permission_policy": {"type": "always_ask"}},
-      {"name": "Bash", "permission_policy": {"type": "always_deny"}}
-    ]
-  }]
-}
-```
+## Pending Action 流程（requires_action）
 
-`permission_policy.type` 可选值：`always_allow`、`always_ask`、`always_deny`
+当工具需要确认或客户端执行时：
 
-## Pending Action 流程
+1. 事件流先发 `agent.tool_use` / `agent.custom_tool_use`
+2. 再发 `session.status_idle`，其 `stop_reason.type = "requires_action"`，`stop_reason.event_ids` 列出待响应事件 ID
+3. 客户端 `POST /sessions/{id}/events` 发送响应事件（用工具事件的 `evt_...` ID 作为 `tool_use_id`）
+4. Agent 在同一 turn 继续
 
-1. Agent 决定调用工具 → 发出 `agent.tool_use` 事件
-2. 平台检查权限策略 → 如果是 `ask`，发出 `session.status_idle`（`stop_reason.type` = `requires_action`）
-3. 客户端收到暂停信号 → 回传 `user.tool_confirmation`
+Pending action **不会自动超时**，保持 pending 直到被解决或 session/turn 取消；一个 turn 可有多个待响应（逐个响应 `event_ids`）。
 
-## 确认/拒绝工具调用
+## 响应事件
 
-```bash
-# 批准
-curl -X POST https://api.qoder.com/api/v1/cloud/sessions/sess_xxx/events \
-  -d '{"events": [{"type": "user.tool_confirmation", "tool_use_id": "evt_xxx", "result": "allow"}]}'
-
-# 拒绝（可附带消息）
-curl -X POST https://api.qoder.com/api/v1/cloud/sessions/sess_xxx/events \
-  -d '{"events": [{"type": "user.tool_confirmation", "tool_use_id": "evt_xxx", "result": "deny", "deny_message": "不允许执行此操作。"}]}'
-```
-
-## 自定义工具回传
-
-自定义工具不受 permission_policy 控制（由客户端负责执行）：
-
-```bash
-curl -X POST https://api.qoder.com/api/v1/cloud/sessions/sess_xxx/events \
-  -d '{"events": [{"type": "user.custom_tool_result", "custom_tool_use_id": "evt_xxx", "content": [{"type": "text", "text": "结果数据"}]}]}'
-```
-
-## 关键注意点
-
-- Pending action **不会超时**，保持直到被解决或 session/turn 被取消
-- 自定义工具不能使用 permission_policy
-- 权限配置在 Agent 级别，不支持 Session 级别覆盖
+- 批准：`{"type":"user.tool_confirmation","tool_use_id":"evt_...","result":"allow"}`
+- 拒绝：`...,"result":"deny","deny_message":"..."`
+- 自定义工具结果：`{"type":"user.custom_tool_result","custom_tool_use_id":"evt_...","content":[...]}`
 
 ## 交叉引用
 
-- [[agent]] — 权限在 Agent tools 中配置
-- [[event]] — 确认事件类型定义
-- [[session-lifecycle]] — requires_action 暂停状态
-- [[tools-vs-skills]] — 工具权限与技能的关系
+- [[tools]] — 权限在工具 `configs` 中配置
+- [[event]] — 工具调用与确认事件；[[sse-event-stream]] — 实时接收
+- [[session]] — turn 暂停与继续
+- [[cloud-use]] — 用 allow/ask/deny 做云操作风险分级
+- [[api-conventions]]
 
 ## 来源
 
-- raw/cloud-agents/permission-policies.md [official-docs] 2026-06-21
-- raw/cloud-agents/tools.md [official-docs] 2026-06-21
+- raw/cloud-agents/permission-policies.md（permission policy）[official-docs] 2026-08-15
+- raw/cloud-agents/api/agents/schemas.md（permission policy）[official-docs] 2026-08-15

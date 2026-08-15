@@ -1,87 +1,62 @@
-# Outcome / Rubric
+# Outcome / Rubric（成功标准）
 
-> 通过成功标准（Rubric）定义 Agent 的验收条件，驱动迭代直到达标。
+> 通过 `user.define_outcome` 事件向 [[session]] 声明期望结果与评判标准（Rubric），驱动 Agent 迭代直至达标；评估结果记录在 Session 的 `outcome_evaluations` 中。
 
 ## 概述
 
-Outcome 是 Qoder Cloud Agents 的质量控制机制。通过 `user.define_outcome` 事件向 Session 发送 Rubric（成功标准），Agent 会自动按标准逐项检查并迭代工作，直到满足所有验收条件。这是实现"可预测产出质量"的关键手段。
+Outcome 是"可预测产出质量"的控制机制。客户端发送 `user.define_outcome` 事件定义验收标准，平台在执行中做 outcome 评估。
 
-## 核心概念
+> ⚠️ 来源变更（2026-07 改版）：独立的 `outcomes.md` 文档页已从官网下线，但 outcome 概念**仍然存在**——已并入 Session/Event 数据结构与 [[deployment]] 的 `initial_events`。
 
-| 概念 | 说明 |
-|------|------|
-| Outcome | 对 Agent 产出结果的预期定义 |
-| Rubric | 具体的验收标准文本（编号列表式） |
-| 事件类型 | `user.define_outcome` |
+## 定义 Outcome 事件
 
-## 发送 Rubric
+`user.define_outcome` 字段：
 
-通过 Session 事件 API 发送：
-
-```bash
-curl -X POST https://api.qoder.com/api/v1/cloud/sessions/sess_xxx/events \
-  -H "Authorization: Bearer $QODER_PAT" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "events": [{
-      "type": "user.define_outcome",
-      "rubric": "重构后的函数：1) 单元测试全部通过 2) 圈复杂度 ≤ 10 3) 无 lint 警告"
-    }]
-  }'
-```
-
-## Rubric 编写最佳实践
-
-| 原则 | 说明 | 示例 |
+| 字段 | 必填 | 说明 |
 |------|------|------|
-| 编号列表 | 便于 Agent 逐项检查 | `1) ... 2) ... 3) ...` |
-| 可测量 | 避免模糊描述 | ✅ "≤ 200 字" ❌ "简洁" |
-| 前置发送 | 在任务指令前或同时发送 | 确保 Agent 开始时就知道标准 |
-| 控制长度 | ≤ 500 字 | 过长 Rubric 分散 Agent 注意力 |
-| 拆分复杂度 | 对大任务拆为多条验收项 | 每条单独可验证 |
-
-## 典型 Rubric 示例
-
-### 代码审查
+| `description` | 是 | 期望结果描述 |
+| `rubric` | 是 | 评判标准**对象**：`{"type":"text","content":"..."}` 或 `{"type":"file","file_id":"file_..."}` |
+| `max_iterations` | 否 | 最大迭代次数 |
+| `outcome_id` | — | 服务端返回的标识 |
 
 ```
-1) 识别所有潜在安全漏洞
-2) 每个问题附带修复建议和代码示例
-3) 按严重程度排序（Critical > High > Medium > Low）
-4) 输出为 Markdown 表格
+POST /sessions/{id}/events
+{"events":[{"type":"user.define_outcome",
+  "description":"重构 refresh.ts 并补测",
+  "rubric":{"type":"text","content":"1) 单测全过 2) 圈复杂度≤10 3) 无 lint 警告"}}]}
 ```
 
-### 报告生成
+也可作为 [[deployment]] / [[forward-schedule]] 的 `initial_events` 每次运行注入（`initial_events` 允许的类型只有 `user.message`、`user.define_outcome`、`system.message`，1–50 个）。
 
-```
-1) 执行摘要不超过 200 字
-2) 至少 3 条可执行建议
-3) 所有数据来源标注引用
-4) 包含结论与下一步行动
-```
+[[forward-mode]] 同样支持：`api/forward/sessions/data-structure.md` 收录 `user.define_outcome`（字段 `description`、`rubric`、`outcome_id`、`max_iterations`）。
 
-## 触发时机
+## 评估与观测
 
-| 时机 | 说明 |
-|------|------|
-| 任务开始前 | 最佳——Agent 从第一步就知道目标 |
-| 与消息同时 | 可以——一次 POST 包含 message + outcome |
-| 执行中追加 | 可以——Agent 会调整后续行为 |
+- Session 的 `outcome_evaluations` 数组承载评估结果（新 Session 为 `[]`）
+- 事件流中的 span：`span.outcome_evaluation_start` / `_ongoing` / `_end`（见 [[event]]）——2026-08-15 版 `api/sessions/schemas.md` 仍收录这三个事件类型
 
-## 排障
+> ⚠️ **[disputed] 2026-08-15**：旧结论「Webhook 白名单事件 `session.outcome_evaluation_started` / `_ended`」**已从官方文档移除** —— 2026-08-15 版 `webhooks.md` 只保留 14 个具名事件，其中没有任何 outcome 相关事件（见 [[webhook]]）。**处置建议**：Outcome 评估的观测请改用 SSE 事件流的 `span.outcome_evaluation_*`，或轮询 `GET /sessions/{id}` 读 `outcome_evaluations`；不要依赖 Webhook 感知评估进度。
 
-| 症状 | 原因 | 解决 |
-|------|------|------|
-| Agent 未按标准执行 | Rubric 过于模糊 | 使用编号列表 + 可测量条件 |
-| Agent 过度迭代 | Rubric 标准相互矛盾 | 检查条件间的一致性 |
-| Agent 忽略部分条件 | Rubric 过长 | 控制在 500 字以内，优先级排序 |
+> ⚠️ 另注：Forward Mode 的可用事件类型清单（`api/forward/sessions/data-structure.md`）**未收录** `span.outcome_evaluation_*`，只有 `span.model_request_end`。Forward 下能否观测评估 span 待确认。[inferred]
+
+## Rubric 编写建议
+
+- 编号列表、可测量（"≤200 字" 而非 "简洁"）
+- 任务开始前或同时发送，让 Agent 一开始就知道目标
+- 控制长度、拆分复杂验收项、避免条件相互矛盾（否则可能过度迭代）
 
 ## 交叉引用
 
-- [[event]] — `user.define_outcome` 事件类型定义
-- [[session]] — Outcome 发送到 Session
-- [[production-checklist]] — 生产环境中定义 Outcome 确保质量
+- [[event]] — `user.define_outcome` 与 `span.outcome_evaluation_*`
+- [[session]] — `outcome_evaluations` 字段
+- [[deployment]] / [[forward-schedule]] — 定时任务注入 outcome
+- [[forward-mode]] — Forward 下的 define_outcome 支持
+- [[webhook]] — outcome 事件已从官方目录移除；[[production-checklist]]
 
 ## 来源
 
-- raw/cloud-agents/outcomes.md [official-docs] 2026-06-21
+- raw/cloud-agents/api/sessions/schemas.md [official-docs] 2026-08-15 — `user.define_outcome` / `outcome_evaluations` / `span.outcome_evaluation_*`
+- raw/cloud-agents/api/deployments/create.md [official-docs] 2026-08-15 — `initial_events`
+- raw/cloud-agents/api/forward/sessions/data-structure.md [official-docs] 2026-08-15
+- raw/cloud-agents/webhooks.md（具名事件目录已无 outcome 事件）[official-docs] 2026-08-15
+- raw/_archive/cloud-agents/outcomes.md [official-docs] 2026-07-21 — 本页最初的依据；该页已随官网改版下线（实测 404），快照归档保留

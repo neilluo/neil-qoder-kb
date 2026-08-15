@@ -1,78 +1,60 @@
 # 排障指南
 
-> 常见错误的快速诊断和解决方案。
+> Cloud Agents 常见错误的诊断与解决。所有错误遵循统一信封（`error.type` + `request_id`，见 [[api-conventions]]）；按 `error.type` 而非 HTTP 码判断。
 
 ## 概述
 
-本页汇总 Qoder Cloud Agents 使用中的常见问题和解决方案，按错误类型组织，方便快速定位。
+按「症状 → 根因 → 处置」组织的排障速查表，覆盖认证与请求、Session 执行、事件流与文件、Webhook 与调度等高频故障。优先给出可判定的错误码/字段特征，再给修复动作与对应细节页链接。
 
-## 认证问题
-
-| 症状 | 原因 | 解决 |
-|------|------|------|
-| 401 Unauthorized | PAT 未设置或已过期 | 检查 `$QODER_PAT`，重新创建令牌 |
-| 403 Forbidden | PAT 无权限 | 确认令牌权限范围 |
-
-## 请求格式问题
+## 认证与请求
 
 | 症状 | 原因 | 解决 |
 |------|------|------|
-| 400 Bad Request（创建 Agent） | JSON 格式错误或字段缺失 | 检查 `model` 是否有效，`tools` 是否为数组 |
-| 400 `invalid_request_error`（更新） | 缺少 `version` 字段 | PUT 请求必须携带当前 version |
+| 401 `authentication_error` | PAT 缺失/无效/过期，或用了 `x-api-key` | 检查 `Authorization: Bearer $QODER_PAT`，重建令牌 |
+| 400 `invalid_request_error`（创建 Agent） | `model` 无效、`tools` 非数组、JSON 错误 | 校验 body；`model` 用 [[model]] 返回的 ID |
+| 400 请求体过大 | 超 4MB 被截断 | 拆分请求；大文件走 [[file]] API |
+| 413 `request_too_large_error` | 上传体超限（如 Skill zip > 50 MB） | 缩小包体积；大资源拆分或改用 [[file]] API，见 [[skill]] |
+| 403 `permission_error` | PAT 无权访问目标资源 | 确认资源归属与 PAT 权限范围 |
 
-## 并发冲突
-
-| 症状 | 原因 | 解决 |
-|------|------|------|
-| 409 `conflict_error`（更新 Agent） | version 不一致 | GET 最新版本 → 合并变更 → 重试 |
-| 409 `conflict_error`（发消息） | Session 处于 processing | 等待 idle 或先 cancel |
-
-## Session 问题
+## Session 执行
 
 | 症状 | 原因 | 解决 |
 |------|------|------|
-| Session 一直 idle | 未发送 `user.message` | 向 Session POST 事件 |
-| SSE 流中断 | 网络断开 | 重连时带 `?after_id=<last_event_id>` |
-| 容器文件丢失 | 超过 24 小时 | 重要文件用 Files API 持久化 |
+| 向 running 发消息 → 409 | Session 正在处理 turn | 等 `session.status_idle` 或先 `POST /cancel`，见 [[session-lifecycle]] |
+| Session 一直 idle 收不到事件 | 未发 `user.message` | 发送消息事件（body 用 `events` 包裹） |
+| Turn 卡在 requires_action | 有待确认工具调用 | 按 `stop_reason.event_ids` 发 `user.tool_confirmation`，见 [[permission-model]] |
+| 更新 Agent → 409 `conflict_error` | 版本过期 | GET 最新 `version` → 合并 → 重新 POST，见 [[occ-versioning]] |
 
-## 环境问题
-
-| 症状 | 原因 | 解决 |
-|------|------|------|
-| GET /environments 返回空 | 新账号无预置环境 | 手动 POST 创建 |
-| 包安装失败 | 网络策略限制 | 改用 `unrestricted` 或添加白名单 |
-
-## 工具权限问题
+## 事件流与文件
 
 | 症状 | 原因 | 解决 |
 |------|------|------|
-| Session 暂停在 requires_action | 工具设置了 `always_ask` | 回传 `user.tool_confirmation` |
-| pending action 一直等待 | 未响应确认 | 不会超时，需手动 allow/deny 或 cancel |
+| **SSE 连上了但什么事件都没收到 / 收不到历史** | ⚠️ **2026-08-24 起破坏性变更**：不带 `Last-Event-ID` 建连不再回放历史（连最新一条也不补发） | 先用 List Events 拉历史，SSE 只收增量；「先发消息再建连」的写法必须改为先确认连接建立。完整适配见 [[sse-event-stream]] |
+| SSE 断线 | 网络中断 | 带 `Last-Event-ID` 重连（**重连必须带游标**，否则丢掉断线期间事件）；在途 delta 行为见 [[sse-event-stream]] |
+| `GET /environments` 返回 `[]` | 新账号无环境 / PAT 无权限 | 创建默认环境；核对 PAT 工作区权限 |
+| 下载文件 → 403 | `downloadable=false` | 仅 `downloadable=true` 的文件可经 `/content` 下载，见 [[file]] |
+| Memory 更新 → 409 | 并发写入（`content_sha256` 不符） | 重新 GET 该 memory 再重试，见 [[memory-store]] |
+| 磁盘上的文件丢失 | 容器 24h 未活跃被回收 | 关键产物用 [[file]] API 上传，见 [[container-sandbox]] |
 
-## Outcome 定义问题
+## GitHub / MCP
 
 | 症状 | 原因 | 解决 |
 |------|------|------|
-| Agent 未按标准执行 | Rubric 过于模糊 | 使用编号列表写明可测量条件 |
-
-## 调试技巧
-
-1. **验证 PAT**：`curl -s https://api.qoder.com/api/v1/cloud/agents -H "Authorization: Bearer $QODER_PAT"`
-2. **查看 Session 状态**：GET session 确认当前 status
-3. **事件流调试**：不带 after_id 获取完整事件历史
-4. **检查 stop_reason**：`session.status_idle` 的 `stop_reason.type` 说明结束原因
+| `gh`/git 返回 401 | PAT 过期/被吊销/无对应权限 | 新建 Session 用新 PAT，见 [[github-integration]] |
+| MCP 调用到不了 MCP Server | 防火墙未放行出口 IP | 白名单 `8.216.144.48/28`，见 [[container-sandbox]] |
+| Webhook 收不到某类事件 | 该事件已不在 2026-08-15 官方具名事件目录（如 `session.created`、`vault.*`） | 核对 `GET /webhook_endpoints/{id}` 回显的 `events`，改用 SSE/轮询兜底，见 [[webhook]] |
+| Agent 找不到挂载的文件/仓库 | `mount_path` 不在 `/data` 下（默认 `/mnt/session/uploads/...`） | 显式指定 `/data/...`，见 [[file]] / [[github-integration]] |
+| 5xx / 429 | 服务端错误 / 网关突发抑制 | 指数退避重试（1s→2s→4s，≤3 次） |
 
 ## 交叉引用
 
-- [[quickstart]] — 正确的初始化流程
-- [[session-lifecycle]] — 状态机理解
-- [[permission-model]] — requires_action 处理
-- [[occ-versioning]] — 409 冲突处理
+- [[api-conventions]] — 错误信封与错误类型
+- [[session-lifecycle]] / [[permission-model]] / [[occ-versioning]] — 对应机制
+- [[quickstart]] — 回顾正确的初始化流程；[[production-checklist]] — 上线前预防性检查
 
 ## 来源
 
-- raw/cloud-agents/quickstart.md [official-docs] 2026-06-21
-- raw/cloud-agents/sessions.md [official-docs] 2026-06-21
-- raw/cloud-agents/define-agent.md [official-docs] 2026-06-21
-- raw/cloud-agents/permission-policies.md [official-docs] 2026-06-21
-- raw/cloud-agents/events-stream.md [official-docs] 2026-06-21
+- raw/cloud-agents/api/conventions/errors.md [official-docs] 2026-08-15
+- raw/cloud-agents/quickstart.md [official-docs] 2026-08-15
+- raw/cloud-agents/sessions.md [official-docs] 2026-08-15
+- raw/cloud-agents/sse-initial-connection-behavior-change.md [official-docs] 2026-08-15

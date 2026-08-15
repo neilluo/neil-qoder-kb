@@ -1,77 +1,50 @@
-# 生产环境清单
+# 生产环境上线清单
 
-> 上线前必须检查的配置和安全项。
+> 把 Cloud Agents 投入生产前的检查项，覆盖版本稳定性、安全、可靠性、成本与自动化。
 
 ## 概述
 
-将 Qoder Cloud Agents 部署到生产环境时，需确保安全性、可靠性和可观测性。本清单覆盖认证、版本控制、网络、监控等关键维度。
+把 Cloud Agents 从 demo 推到生产前，逐项核对本清单：稳定性（版本钉住、超时与重试）、安全（凭据走 [[vault]]、权限收敛）、可靠性与可观测（事件流与账单）、成本。清单按主题分节，每项都指向对应实体/概念页的细节。
 
-## 认证与密钥
+## 稳定性
 
-- [ ] PAT 通过环境变量或密钥管理系统注入，不硬编码
-- [ ] PAT 设置合理的过期时间
-- [ ] 敏感凭证存储在 [[vault]] 中
-- [ ] Token 不提交到代码仓库
+- [ ] **锁定 Agent 版本**：创建 [[session]] 用 `{"id":...,"type":"agent","version":N}`，避免 Agent 更新影响线上（见 [[occ-versioning]]）
+- [ ] **并发更新用 OCC**：更新 Agent/Memory 携带 `version`/`content_sha256`，处理 409
+- [ ] **等待 idle 再发消息**：始终等 `session.status_idle` 或先 cancel，避免 409（见 [[session-lifecycle]]）
 
-## Agent 配置
+## 安全
 
-- [ ] 生产 Agent 使用 `{"id": "agent_xxx", "version": N}` 锁定版本
-- [ ] 系统提示词明确角色、输出格式、限制条件
-- [ ] 只配置任务必需的工具（最小权限原则）
-- [ ] 使用 `metadata` 标签分类管理
+- [ ] **最小工具集**：生产 Agent 只启用必要 [[tools]]；危险工具设 `always_ask`/`always_deny`（见 [[permission-model]]）
+- [ ] **网络收敛**：⚠️ `config.networking`（`allowed_hosts`/`limited`）已从 2026-08-15 官方文档移除且标为 [disputed]（见 [[environment]]）——新集成不要依赖它做唯一边界，改用下游服务侧鉴权 + 工具权限收敛
+- [ ] **凭据走 Vault**：不硬编码 Token，用 [[vault]] 注入；定期轮转（删除重建 credential）
+- [ ] **GitHub 最小权限 PAT**：fine-grained + 短有效期，任务后吊销；勿把含 token 的请求/响应写日志（见 [[github-integration]]）
+- [ ] **MCP 出口白名单**：MCP Server 放行 `8.216.144.48/28`
+- [ ] **敏感记忆 redact**：Memory 版本含敏感内容时 redact（见 [[memory-store]]）
 
-## 环境配置
+## 可靠性与可观测
 
-- [ ] 网络策略使用白名单模式（`allowed_hosts`）或受限模式（`limited`）
-- [ ] 只预装必需的依赖包
-- [ ] 依赖包锁定版本（`pandas==2.1.0`）
+- [ ] **订阅 Webhook**：用 [[webhook]] 监听生命周期事件——只订阅 2026-08-15 具名事件目录（`session.updated/deleted/status_*`、`session.thread_*`、`agent.*`、**新增 `deployment_run.*`**）；幂等去重（事件 ID `whe_`）+ 监控 `consecutive_fail`（>20 降级）；签名校验仍建议保留（官方文档已删签名说明，见该页 [disputed]）
+- [ ] **SSE 适配 2026-08-24 变更**：历史走 List Events、SSE 只收增量、重连必带 `Last-Event-ID`、先确认连接建立再触发操作（见 [[sse-event-stream]]）
+- [ ] **SSE 断线重连**：实现 `Last-Event-ID` 重连（见 [[sse-event-stream]]）
+- [ ] **退避重试**：对 5xx/429 指数退避（1s→2s→4s，≤3 次）
+- [ ] **跨天产物持久化**：容器磁盘 24h 回收前用 [[file]] API 上传关键产物（见 [[container-sandbox]]）
+- [ ] **用 Outcome 保质量**：关键任务定义 `user.define_outcome`（见 [[outcome-rubric]]）
 
-## 工具权限
+- [ ] **账单与成本可观测**：按 Session `usage.total_credits`（快照值，按 Session ID **覆盖**而非累加）+ `span.model_request_end` 的 `model_usage.credits` 做双粒度归因；注意两者**不含沙箱费**，估账单会偏低 5%–10%（见 [[ca-billing]]）
+- [ ] **不用 PAT 跑生产调度**：改用服务账号令牌（SAT），避免个人令牌过期/离职导致中断（见 [[api-conventions]]）
 
-- [ ] 高风险工具（Bash、Write）设置 `always_ask` 或 `always_deny`
-- [ ] 客户端实现 `user.tool_confirmation` 处理逻辑
-- [ ] 只读场景工具集限制为 `["Read", "Glob", "Grep"]`
+## 自动化与规模
 
-## 事件流与监控
-
-- [ ] 客户端记录 last event id 用于断线重连
-- [ ] 实现 30 秒超时重连逻辑
-- [ ] 监控 `session.error` 事件
-- [ ] 跟踪 `usage` 字段中的 token 消耗
-- [ ] 监听 `terminated` 事件做清理
-
-## 数据持久化
-
-- [ ] 重要产出通过 Files API 上传（容器存储仅 24 小时）
-- [ ] 跨 Session 知识存入 [[memory-store]]
-- [ ] 定义 Outcome rubric 确保产出质量
-
-## 容量规划
-
-- [ ] 了解容器限制：4 vCPU / 8 GB 内存 / 25 GB 磁盘 / 30 分钟/Turn
-- [ ] 批量场景评估并发 Session 数量
-- [ ] 多 Agent 场景注意线程限制（25 并发/Session）
-
-## 错误处理
-
-- [ ] 实现 409 冲突重试逻辑（OCC）
-- [ ] 处理 401 令牌过期自动刷新
-- [ ] SSE 断线重连带 `after_id`
+- [ ] **定时任务用 Deployment**：周期性巡检/报告用 [[deployment]]（cron + initial_events）；面向终端用户的「每天 9 点帮我……」走 [[forward-schedule]] / [[nl-schedule-management]]
+- [ ] **对客交付用 Forward Mode**：多用户/IM/批量场景用 [[forward-mode]]（Template/Identity + [[forward-channel]]/[[forward-schedule]]/[[forward-batch]]）
+- [ ] **自托管算力**：合规/内网需求用 [[self-hosted-environment]]
 
 ## 交叉引用
 
-- [[deployment]] — 部署链路概览
-- [[vault]] — 凭证安全管理
-- [[permission-model]] — 工具权限策略
-- [[container-sandbox]] — 容器资源限制
-- [[occ-versioning]] — 并发控制
-- [[troubleshooting]] — 问题排查
-- [[outcome-rubric]] — 定义产出质量标准
+- [[deployment]] / [[forward-mode]] — 生产化交付形态
+- [[api-conventions]] / [[troubleshooting]] — 约定与排障
+- [[cloud-use]] — 受治理身份操作云资源的权限分级
 
 ## 来源
 
-- raw/cloud-agents/overview.md [official-docs] 2026-06-21
-- raw/cloud-agents/sessions.md [official-docs] 2026-06-21
-- raw/cloud-agents/permission-policies.md [official-docs] 2026-06-21
-- raw/cloud-agents/container-reference.md [official-docs] 2026-06-21
-- raw/cloud-agents/vaults.md [official-docs] 2026-06-21
+- 综合 raw/cloud-agents/ 全量页面（define-agent/sessions/environments/vaults/webhooks/github-repositories/billing/sse-initial-connection-behavior-change/best-practices）[official-docs] 2026-08-15

@@ -1,146 +1,345 @@
 # Wiki 索引
 
+> Qoder 全系列产品知识库导航（Tier 1 always-on 层）。
+> 共 **199** 个内容页 / 10 个命名空间。
+> 由 `scripts/gen-index.py` 自动生成，请勿手工编辑——改页面描述即可刷新索引。
+
+## 从哪里开始
+
+| 我想… | 去这页 |
+|-------|--------|
+| 搞清 Qoder 有哪些产品、该用哪个 | [[ps-what-is-qoder]] |
+| 知道最近有什么新功能 / 破坏性变更 | [[rn-highlights]] |
+| 对比 5 个产品的能力矩阵 | [[product-family-overview]] |
+| 看别人是怎么落地的（22 个案例指标） | [[ps-case-metrics]] |
+| 团队级推广 Qoder | [[ps-adoption-playbook]] |
+| 搞清怎么计费、怎么省 Credits | [[acct-billing-model]] · [[ps-credit-saving-playbook]] |
+
+## Qoder 产品家族（跨产品）
+
+### 概念
+
+- [[ps-security-model]] — 将安全扫描嵌入开发流程的三层渐进式检测体系：编码时自动拦截、任务收尾时语义扫描、推送前深度数据流分析
+- [[ps-what-is-qoder]] — Qoder 产品家族定位与选型入口：面向真实工作的 Agentic 平台，覆盖软件开发、终端工作流、云端托管、日常办公与持续运行的数字岗位
+
+### 指南
+
+- [[ps-adoption-playbook]] — 从 22 篇客户实践横向蒸馏的团队级 AI 研发落地路径、组织配套、必备资产与常见失败模式
+- [[ps-credit-saving-playbook]] — 从真实案例中提炼的 Credits/Token 消耗控制方法：上下文越精简，消耗越少，输出反而越准
+- [[ps-legacy-codebase-playbook]] — 在百万行级存量工程上安全引入 Qoder 的方法论：先建认知地基，再写 Ultra Spec，最后通过专家团/自动化验证闭环交付
+- [[ps-multi-agent-playbook]] — 专家团（Experts Mode）不是简单堆砌智能体，而是由 Team Lead 按 DAG 拆任务、多角色独立上下文并行…
+
+### 对比
+
+- [[ps-case-metrics]] — 22 篇客户实践的横向指标索引：按客户/行业、规模、使用能力、量化收益快速定位同行案例
+
+## 版本发布历史（跨产品）
+
+### 页面
+
+- [[rn-cloud-agents]] — Cloud Agents 平台的版本发布历史，按能力演进时间线组织，用于快速判断 API、控制台与 Agent 能力的引入版本
+- [[rn-desktop]] — Qoder 桌面端（IDE）的版本发布历史，按能力演进时间线组织，用于快速判断「某项能力从哪个版本开始可用」
+- [[rn-highlights]] — 汇总 6 个产品最近的重要变更，快速回答「Qoder 全家桶最近有什么新东西」以及「排障时应优先排查哪些破坏性变更」
+- [[rn-jetbrains-plugin]] — Qoder JetBrains 插件的版本发布历史，按能力演进时间线组织，用于快速判断 IDE 内 Agent、模型、Hook、图表渲染等能力的引入版本
+- [[rn-qoder-cli]] — Qoder CLI 的版本发布历史，按能力演进时间线组织，用于快速定位命令、权限、Hook、工作流等能力的引入版本
+- [[rn-qoderwake]] — QoderWake 的版本发布历史，按能力演进时间线组织，用于快速判断 Waker、IM 渠道、WakerFlow、任务看板等能力的引入版本
+- [[rn-qoderwork]] — QoderWork 的版本发布历史，按能力演进时间线组织，用于快速判断非编程场景下的工作台、连接器、IM 渠道等能力的引入版本
+
+## Qoder Desktop（Agentic IDE）
+
+### 实体
+
+- [[desktop-editor]] — Desktop 的主编码视图：NEXT 行间建议预测、行间会话、智能会话面板（Ask / Agent）三个入口，加上 / 自定义指令与行为推荐卡片…
+- [[desktop-experts]] — Quest 的多智能体协同模式，由 Lead Agent 统筹 6 类专业角色并行推进，官方内部测试显示交付质量提升约 67%
+- [[desktop-knowledge-engine]] — Desktop 的知识中枢：把代码库与对话过程中产生的知识自动沉淀为 Repo Wiki、知识卡片和 Memory 三类资产…
+- [[desktop-quest]] — Agent-first 的独立视窗：多任务并行调度 + 多专家协同，三栏布局提供任务看板、进度追踪与产物审查，实现"定义目标，审查结果"的工作范式
+- [[desktop-rules]] — 把编码标准与项目约定写成文件注入提示词，让 Agent 每次输出都符合项目规范；存放于 .qoder/rules，仅对当前项目生效…
+
+### 概念
+
+- [[desktop-agent-mode]] — 智能体模式的完整决策、工具调度与多文件编辑机制：自主拆解任务、感知环境、调用工具、生成并应用变更，全过程可逐处审阅、可整轮回滚
+- [[desktop-better-harness]] — /better-harness 用三个互相隔离的只读子 Agent 分析你的 Loop 工程资产与真实会话记录，按五维度打分并生成可审可回的修复方案…
+- [[desktop-browser-agent]] — 通过 /browser 让 Agent 直接操作浏览器 —— 导航、提取内容、交互与截图感知，把 Web 页面变成可编程的上下文来源与验证手段
+- [[desktop-chat-modes]] — Ask / Agent / Plan Agent 三种通用会话模式 + Browser / Computer Use / Ultra Review…
+- [[desktop-computer-use]] — Beta 能力，通过 /computer-use 让 Agent 操作本机 GUI，跨越"只能改代码"到"能用软件"的边界；平台行为差异明显且需系统级权限
+- [[desktop-context-engineering]] — 上下文引用（@）、智能上下文控制（Compact）、提示词优化与代码库索引四件套，决定 Agent 到底"看到"了什么…
+- [[desktop-execution-env]] — Desktop 的执行安全是分层的：Agent 模式对风险命令要确认、Experts 模式把危险命令自动丢进沙箱…
+- [[desktop-hook-system]] — IDE / JetBrains 插件的 Agent 执行拦截机制：12 个生命周期事件、command 与 http 两种 handler…
+- [[desktop-mcp]] — Desktop 通过 MCP 把外部 API、数据库、本地命令行工具接入 Agent 工具集…
+- [[desktop-memory]] — Memory 是自动积累的长期记忆（个人偏好 + 项目特定，按成熟度/分类/项目管理）…
+- [[desktop-model-system]] — 五档模型池 + 九个指定模型 + 自定义模型（BYOK）三层供给，配合上下文窗口与思考强度参数…
+- [[desktop-remote-deeplink]] — 两条"从外部驱动 Desktop"的通道：移动端远程控制（同账号 + 两个开关）与 DeepLink URL 协议（qoder:// 五条 path…
+- [[desktop-security-audit]] — Qoder Desktop 和 QoderCLI 共享的安全审计框架，通过 681 行 common.sh 脚本集成 DLP（数据防泄漏）…
+- [[desktop-spec-driven]] — Quest 提供两种长程任务的组织范式：Spec 驱动（先写规格、人工审核、再执行）与目标驱动（给目标、Agent 自主多回合迭代，默认上限 10 回合）…
+- [[desktop-ultra-review]] — /ultra-review 启动三个视角并行审查同一批变更并合并去重，输出按 Critical / Warning / Suggestion…
+- [[desktop-voice]] — 两套独立能力：语音输入（麦克风图标，语音转文字，Editor / Quest 都可用）与 Qoder Voice（全双工实时语音对话，仅 Quest 窗口…
+
+### 指南
+
+- [[desktop-extensions-guide]] — Qoder IDE 通过 Skills、Subagent、Plugins、Canvas 四类扩展机制把专业知识、专用智能体…
+- [[desktop-quickstart]] — 下载 → 登录 → 打开项目 → 体验 NEXT / 行间会话 / Ask、Agent / Quest…
+- [[desktop-scheduled-tasks]] — Quest 的任务生命周期运营手册：用 /schedule 建定时任务、用任务看板管理并行 Quest 状态…
+- [[desktop-supabase]] — 通过 OAuth 一键把 Supabase 项目接入 Quest，让 Agent 感知真实数据库 Schema 后再写代码…
+- [[desktop-troubleshooting]] — 按症状索引的 Qoder IDE 故障排查入口，覆盖启动/登录、网络与代理、MCP 服务、终端执行异常、资源占用与崩溃五大类问题
+
+## JetBrains 插件
+
+### 实体
+
+- [[jb-plugin]] — Qoder 在 JetBrains 全系 IDE 中的插件形态：把 Agentic 编码（补全 / 会话 / 智能体）装进 IntelliJ IDEA…
+
+### 概念
+
+- [[jb-ai-chat]] — 插件提供两条对话通道：右侧面板的智能会话（Ask / Agent）负责跨文件、多步任务…
+- [[jb-database]] — 插件独有能力：把 JetBrains IDE 已配置的数据库连接作为 AI 上下文…
+- [[jb-next]] — NEXT 是插件里唯一「不用提问」的通道：它根据完整代码上下文、最近改动和光标位置预测下一段代码变更，Tab 一下即完成，还能跨行、跨位置甚至跨文件跳转
+
+### 指南
+
+- [[jb-quickstart]] — 从零到能用：环境确认 → 安装（市场 / 磁盘）→ 登录 → 三个入口各跑一遍 → 按需调设置。附完整快捷键总表与常见卡点
+
+### 对比
+
+- [[jb-vs-desktop]] — 选型页：插件把 Qoder 的「编辑器内 AI 编码」完整搬进 JetBrains，但不带 Quest 自主委派、知识引擎与扩展体系…
+
+## Qoder CLI
+
+### 实体
+
+- [[cli-agent-team]] — Beta 能力：在一个 Qoder CLI 会话内组建多个可互发消息、共享任务清单的 teammate Agent，用于工作天然分叉又需要互相同步的任务
+- [[cli-model]] — 三个标签页（Default 分级 / New Models 前沿模型 / Custom 自备 Key）+ 三类参数（上下文窗口 / 思考强度 /…
+- [[cli-plugin]] — 把命令、Subagent、Skill、Hook、MCP server、输出风格打包成一个目录分发…
+- [[cli-session]] — 每次运行 qoder 产生一个按项目隔离的会话，记录完整历史；关键区分是 /clear 与 /new 效果相近（都开新会话）…
+- [[cli-skill]] — 把领域专业知识打包成 SKILL.md 目录，模型按 description 自主判断何时调用…
+- [[cli-subagent]] — 拥有独立上下文、系统提示词、工具集、模型、权限与运行上限的专职 Agent；关键规则是同名覆盖优先级 Built-in < User < Project…
+
+### 概念
+
+- [[cli-authentication]] — 两种认证路径（交互式 /login 与 QODER_PERSONAL_ACCESS_TOKEN，PAT 优先级更高）…
+- [[cli-canvas-system]] — Canvas 是活跃维护中的可视化渲染系统（本机 SDK 与 recipes 于 2026-08-14 刷新），但它属于 Qoder Desktop…
+- [[cli-command-system]] — Qoder CLI 的斜杠命令体系：官方 slash-reference 列 9 组约 69 条命令…
+- [[cli-config-scope]] — 三层 settings.json（用户 / 项目 / 本地）+ 命令行 --settings 共 5 级优先级深度合并…
+- [[cli-cron-system]] — 5 字段 cron 表达式（无秒级字段，最小粒度 1 分钟）+ 最多 50 个任务 + 循环任务创建后 7 天自动过期 + 确定性抖动调度…
+- [[cli-glossary]] — Qoder CLI 官方术语表的完整收录，同时作为本知识库 qodercli/ 命名空间的用词校准基准：命令名是 qoder…
+- [[cli-goal-system]] — 为会话设定一个持久化目标，Agent 自动切到 auto 权限模式并锁定 Shift+Tab 持续执行…
+- [[cli-hook-system]] — Agent 执行生命周期的可编程拦截机制。官方参考页列 27 个事件、4 种 Handler；官方使用指南的总览表只列 23 个…
+- [[cli-insights-usage]] — /usage 看「还剩多少额度」（Credits、套餐、会话时长、代码改动），/insights 看「我都在用它做什么」（会话历史聚合成 HTML…
+- [[cli-knowledge-repo-wiki]] — 知识库是 Qoder CLI 可跨会话复用的项目/团队长期知识（分三层：项目说明与规则、长期记忆、结构化知识模块）…
+- [[cli-loop-system]] — /loop 让一段提示或斜杠命令按固定间隔或由 Agent 自排节奏反复执行，带轮次与积分双上限、7 天自动过期，落盘到项目的定时任务文件
+- [[cli-memory-system]] — 静态记忆（AGENTS.md + .qoder/rules/）与自动记忆双轨；核心是 Rules 的四种生效方式决定内容何时进上下文…
+- [[cli-output-styles]] — 输出风格通过在系统提示之上叠加一段说明来调整回复的语气、详略与结构；它无法替换或绕过 Qoder 的核心身份与安全约束
+- [[cli-parallel-execution]] — 并行有两条路：Worktree 把互不相关的任务放进独立 Git 检出（隔离），跨会话消息（Beta）让同机同用户的多个会话互相发现并投递消息（协作）。后者…
+- [[cli-permission-model]] — 五种权限模式 + 三分结果（allow/ask/deny）+ 7 层规则来源 + Hook 双注入点，决定每次工具调用是否执行…
+- [[cli-plan-mode]] — Plan 是一个只读的"先出方案再动手"工作状态（不是权限模式），可与任意权限模式共存…
+- [[cli-qoder-action]] — Qoder Action 是官方 GitHub Actions 组件（QoderAI/qoder-action@v0）…
+- [[cli-reference-index]] — 把官方 10 个 -reference 页压缩成一页表格化速查：启动标志、子命令、斜杠命令分组、内置 Agent/Skills、Hook 事件…
+- [[cli-sandbox-network]] — 沙箱把命令执行限制在受控的文件系统与网络边界内（6 种后端），网络层面则涉及代理、自定义证书、DNS 顺序与无图形界面判定…
+- [[cli-task-tracker]] — 三套不同的东西共用「任务」一词：官方的 /tasks 后台任务面板（别名 /bg /background）、/kanban 远端看板面板…
+- [[cli-tool-mcp]] — 内置工具与 MCP 工具共用同一个 /tools 视图和同一套权限系统；「工具可见」与「工具允许执行」是两件独立的事…
+- [[cli-undo-restore]] — /rewind 以「用户消息」为检查点回退对话 / 文件 / 两者；/diff 与 /review…
+- [[cli-workflow-engine]] — 用一段 JavaScript 脚本编排多阶段、多 Agent 的后台流程；脚本本身不能碰 shell / 文件系统 / 网络 / Node API /…
+
+### 指南
+
+- [[cli-best-practices]] — 大型代码库 / Monorepo 的效率来自一句话：把 Qoder 需要的信息、约束和上下文提前准备好…
+- [[cli-cloud-remote]] — 三种突破本地终端的方式，产物落地位置完全不同：Cloud Mode 全在云端 VM（读不到本地未保存的修改）…
+- [[cli-quickstart]] — 安装 → 登录 → 第一次任务的完整路径，加上 Agent 主循环的工作原理；关键环境要求是 npm 安装需 Node.js >= 20.0.0…
+- [[cli-scripting]] — --print（-p）让 Qoder CLI 接收提示、执行、输出到 stdout 后退出，适合 Shell 脚本与 CI/CD…
+- [[cli-troubleshooting]] — Qoder CLI 全部官方排障场景的单页索引：按症状分为安装、认证、配置、扩展、加载、网络、性能、常见错误八节…
+
+### 对比
+
+- [[cli-vs-cloud-agents]] — QoderCLI 与 Cloud Agents 的能力矩阵对比，帮助选择最适合的产品
+- [[product-family-overview]] — Qoder 五大产品的分层架构、组件关系和能力矩阵，从「引擎 → 整车 → 4S 店 → 工厂」的递进关系理解整个产品线
+
+### CLI SDK（嵌入式集成）
+
+#### 实体
+
+- [[sdk-overview]] — 用代码把 qodercli 当作 Agent 引擎嵌进自己程序的官方 SDK（TypeScript / Python）…
+- [[sdk-session]] — SDK 会话由 session_id 标识，可恢复 / 续接 / 分叉；历史既能落 CLI 本地目录…
+
+#### 概念
+
+- [[sdk-cloud-agent]] — SDK 的第二种运行后端：传入 experimentalCloudAgent / experimental_cloud_agent 后…
+- [[sdk-errors]] — SDK 的错误分三套互不相通的体系：Result 消息（subtype + 数值 error_code）、SDK 异常类、qodercli 进程退出码…
+- [[sdk-extensions]] — SDK 有六条扩展通道：自定义工具（进程内 MCP）、外部 MCP server、Skills、Plugins、Hooks、子 Agent…
+- [[sdk-io-model]] — SDK 会话的输入有单消息 / 流式两种形态，输出是一条带判别 type 的消息流…
+- [[sdk-model-policy]] — 模型可以固定成一个档位，也可以用 resolveModel 回调按 purpose 逐次动态路由（含 BYOK）…
+- [[sdk-permissions]] — SDK 的安全边界由两层组成：认证（PAT / Service Account / 本机登录态）决定"你是谁"…
+
+#### 指南
+
+- [[sdk-api-reference]] — 两种语言并列的 API 对照表：核心入口、认证、会话管理、运行时方法、Options 全字段、内置工具名…
+- [[sdk-integration-scenarios]] — 五种产品形态（批处理 / 交互工具 / 后端服务 / 人工审批 / 领域扩展）各自的推荐入口、能力组合与运行边界，外加一份上线前检查清单
+- [[sdk-quickstart]] — 从零跑通第一个 Qoder Agent SDK 程序：装包 → 配 PAT → 调 query() → 分流消息流…
+
 ## Cloud Agents
 
 ### 实体
 
-- [[agent]] — Agent 配置模板（模型、提示词、工具集、技能）
-- [[environment]] — Session 运行的容器环境模板
-- [[session]] — 有状态执行实例，绑定 Agent + Environment
-- [[event]] — Session 中产生的实时事件流
-- [[skill]] — Agent 可关联的领域专业知识模块
-- [[memory-store]] — 跨 Session 持久化记忆仓库
-- [[vault]] — 安全存储凭据的密钥管理系统
-- [[deployment]] — 部署链路与生产注意事项
-- [[file]] — 文件上传/挂载/下载
+- [[agent]] — 可复用、可版本化的 Agent 配置：定义模型、系统提示词、工具集、MCP、Skill 与多 Agent 协作。Agent 本身不执行任务…
+- [[ca-billing]] — Cloud Agents 按 Credits 计费，消耗来自两个维度：模型调用（按 Token 折算）与沙箱运行时长（按 Session 活跃秒数计量…
+- [[deployment]] — 将一个 [[agent]] 绑定到 cron 调度（或纯手动触发）、一个 [[environment]] 和一组初始事件…
+- [[dream]] — 异步记忆整理任务：系统启动专用 Agent 回顾近期会话，对 [[memory-store]] 进行合并、删减和补充，解决记忆积累导致的重复、过时与遗漏
+- [[environment]] — [[session]] 运行的容器模板：环境类型（云端 / 自托管）、网络策略、预装依赖…
+- [[event]] — [[session]] 中产生的实时事件。客户端通过 Events API 发送输入事件，通过 SSE 流或历史列表读取公开事件…
+- [[file]] — 上传文本类文件为 Agent 提供上下文，并下载 Agent 产出的文件。文件先上传获得 file_ ID，再作为资源挂载到 [[session]]
+- [[forward-batch]] — [[forward-mode]] 的异步批量执行：上传一个 JSONL 输入文件，Forward 校验后在闲时窗口内自动调度执行…
+- [[forward-channel]] — [[forward-mode]] 的外部 IM 渠道：把钉钉 / 飞书 / 企业微信 / 个人微信的机器人连接绑定到 Identity +…
+- [[forward-schedule]] — [[forward-mode]] 的定时执行配置：绑定一个 Identity + Template + 初始事件 + 触发策略 + 执行策略…
+- [[memory-store]] — 让 [[agent]] 的学习成果与工作产出跨 [[session]] 持久保留。层级结构：Store → Memory → Version…
+- [[model]] — 列出当前账户可用的模型标识及其能力（上下文窗口、reasoning effort 档位），供创建/更新 [[agent]] 时选择 model 值
+- [[session]] — Agent 的运行工作区：把 [[agent]] 快照、[[environment]]…
+- [[skill]] — 为 [[agent]] 注入专业知识的领域指令与流程模块；采用「Skill 壳 + 不可变版本快照」两层模型，内容更新 = 追加新版本
+- [[vault]] — 安全托管第三方凭据并注入到 [[session]]：把 GitHub / Jira / 数据库 / 自建 MCP server 的 Token 交平台保管…
+- [[webhook]] — 通过 HTTP Webhook 订阅 Cloud Agents 的生命周期事件——端点管理 API、投递与 HMAC 签名校验…
 
 ### 概念
 
-- [[occ-versioning]] — 乐观并发控制（版本号防冲突）
-- [[session-lifecycle]] — Session 状态机（idle → processing → archived）
-- [[sse-event-stream]] — SSE 协议、事件类型与断线重连
-- [[permission-model]] — 工具权限策略（allow / ask / deny）
-- [[managed-agents-threading]] — 多 Agent 线程模型（Coordinator + Child）
-- [[container-sandbox]] — 容器沙箱规格与资源限制
-- [[outcome-rubric]] — 成功标准（Rubric）定义与驱动迭代
+- [[api-conventions]] — Qoder Cloud Agents API 的通用约定：网关地址、认证、统一错误信封、游标分页、共享结构与 ID 前缀注册表。所有实体接口都遵循本页规则
+- [[container-sandbox]] — 云端（cloud）[[environment]] 的 Session 运行在隔离容器中。本页汇总操作系统、预装工具、资源限制、目录布局与网络出口
+- [[forward-mode]] — 构建在 Managed Mode 之上的受管交付层：管理员用「企业 / 模板 / 身份」三级配置预设好 Agent 形态与资源…
+- [[managed-agents-threading]] — 一个 Agent 以协调者（coordinator）身份，通过 [[session]] 内的多线程把子任务并行或串行委派给 child Agent。建立在…
+- [[nl-schedule-management]] — 终端用户可在 Forward 会话中用自然语言创建/查询/删除 [[forward-schedule]]…
+- [[occ-versioning]] — Cloud Agents 用乐观并发控制防止多方并发修改互相覆盖：更新携带你持有的版本/摘要，与服务端不一致则返回 409
+- [[outcome-rubric]] — 通过 user.define_outcome 事件向 [[session]] 声明期望结果与评判标准（Rubric），驱动 Agent 迭代直至达标…
+- [[permission-model]] — 控制 Agent 调用工具时是允许、询问还是拒绝。内置工具与 MCP 工具被评估为 allow/ask/deny…
+- [[self-hosted-environment]] — config.type = "self_hosted" 的 [[environment]] 不启动托管云容器…
+- [[session-lifecycle]] — [[session]] 的生命周期状态与流转规则，以及 cancel、归档、终态的语义
+- [[sse-event-stream]] — 通过 Server-Sent Events 实时接收 [[session]] 的公开事件…
+- [[tools]] — 工具决定 [[agent]] 能做什么。通过 Agent 的 tools 数组配置三类工具——内置工具集、MCP 工具、client-side 自定义工具…
 
 ### 指南
 
-- [[quickstart]] — 5 步快速开始
-- [[troubleshooting]] — 常见错误诊断与解决
-- [[production-checklist]] — 生产环境上线清单
+- [[cloud-use]] — 让云端运行的 Agent 以受治理的机器身份操作你的阿里云资源，在云上闭环完成运维、数据分析、数据处理、成本治理等任务
+- [[github-integration]] — 把 GitHub 仓库作为 github_repository 资源挂载到 [[session]] 容器…
+- [[production-checklist]] — 把 Cloud Agents 投入生产前的检查项，覆盖版本稳定性、安全、可靠性、成本与自动化
+- [[quickstart]] — 只用 curl 跑通第一个 Cloud Agent：获取令牌 → 选环境 → 创建 Agent → 创建 Session → 收发消息
+- [[troubleshooting]] — Cloud Agents 常见错误的诊断与解决。所有错误遵循统一信封（error.type + request_id…
 
 ### 对比
 
-- [[tools-vs-skills]] — 工具与技能的区别和选型
-- [[memory-vs-files]] — 记忆存储与文件 API 的选型
-
-## QoderWake
-
-### 实体
-
-- [[waker]] — 数字员工（本机部署的 AI 员工实例）
-- [[role]] — 角色模板（预置 7 种 + 自定义）
-- [[waker-group]] — 员工群组（Leader + 成员协作）
-- [[connector]] — 外部工具/服务连接器
-- [[waker-daemon]] — Daemon 守护进程（Web 控制台 / 进程管理 / 云端桥接）
-
-### 概念
-
-- [[task-types]] — 三种任务类型（对话 / 自动 / 群组）
-- [[automated-trigger]] — 自动触发机制（定时 / 事件 / API）
-- [[waker-permission]] — Waker 权限模型（工具防护 / 文件防护）
-- [[waker-memory]] — Waker 记忆系统（自动沉淀 / 手动 / 系统整理）
-- [[waker-tool-guard]] — Tool Guard 安全规则引擎（29条规则拦截危险工具调用）
-- [[waker-hook-lifecycle]] — Worker Hook 生命周期（8阶段注入链）
-- [[waker-data-model]] — 数据模型参考（70张表完整索引）
-- [[qmind-knowledge]] — QMind 知识引擎（提案-审计-OCC 版本控制）
-- [[waker-trigger-plugins]] — 触发器插件架构（Aone/钉钉/GitHub 3种事件源）
-- [[waker-identity-system]] — 数字员工身份卡系统（9份 Markdown + plugin.json）
-- [[waker-plugin-system]] — 插件双层架构（Daemon级 + Agent级）
-- [[waker-observability]] — 日志与可观测性（6层日志 + traceId + 遥测）
-
-### 指南
-
-- [[qw-quickstart]] — 安装 → 创建 → 派活 三步快速开始
-- [[waker-config-guide]] — 完整配置指南（技能/连接器/项目/权限）
-
-### 对比
-
-- [[task-types-comparison]] — 对话 vs 自动 vs 群组任务选型
-- [[cloud-agents-vs-qoderwake]] — Cloud Agents vs QoderWake 跨产品对比
-
-## QoderCLI
-
-### 实体
-
-- [[cli-session]] — 会话与运行模式（TUI / Print / ACP 三种模式）
-- [[cli-model]] — 模型系统（分级 / 前沿 / 自定义 + 参数配置）
-- [[cli-skill]] — 技能系统（SKILL.md 封装领域专长）
-- [[cli-subagent]] — 子代理系统（独立上下文的专业执行者）
-- [[cli-plugin]] — 插件系统（扩展能力打包分发）
-
-### 概念
-
-- [[cli-permission-model]] — 权限模型（5 种模式 + 规则语法 + 决策顺序）
-- [[cli-memory-system]] — 记忆系统（AGENTS.md + 自动记忆双轨）
-- [[cli-hook-system]] — 钩子系统（事件 × Matcher × Handler）
-- [[cli-tool-mcp]] — 工具与 MCP 集成（内置工具 + MCP 协议）
-- [[cli-workflow-engine]] — 动态工作流引擎（JS 脚本编排多 Agent）
-- [[cli-command-system]] — 命令系统（内置 + 自定义斜杠命令）
-- [[cli-cron-system]] — 内置 Cron 调度系统（CronCreate/Delete/List，最多 50 个任务）
-- [[cli-goal-system]] — Goal 自主执行系统（目标驱动 + 预算控制 + 完成审计）
-- [[cli-task-tracker]] — 内置任务追踪器（epic/task/bug + 依赖关系 + ASCII 可视化）
-- [[cli-canvas-system]] — Canvas 与 Recipes 系统（.canvas.tsx 可视化制品）
-
-### 指南
-
-- [[cli-quickstart]] — 安装 → 登录 → 使用 三步快速开始
-- [[cli-cloud-remote]] — 云端与远程执行（Cloud Mode / Remote Control / ACP）
-
-### 对比
-
-- [[cli-vs-cloud-agents]] — CLI vs Cloud Agents 跨产品能力对比
-- [[product-family-overview]] — Qoder 产品家族架构总览（5产品能力矩阵 + 选型指南）
-
-## Qoder Desktop
-
-### 实体
-
-- [[desktop-editor]] — Editor 编码视图（NEXT + Ask + Agent 三大入口）
-- [[desktop-quest]] — Quest 自主委派工作台（Agent + Experts 双模式）
-- [[desktop-knowledge-engine]] — 知识引擎（Repo Wiki + 知识卡片 + Memory）
-- [[desktop-rules]] — 规则系统（四种类型 + AGENTS.md 兼容）
-
-### 概念
-
-- [[desktop-agent-mode]] — Agent 模式（自主决策 + 工具调度 + 多文件编辑）
-- [[desktop-hook-system]] — 钩子系统（文档 5 事件 + 工具名双向映射，与 CLI 共用引擎）
-- [[desktop-security-audit]] — 安全审计 Hook 系统（DLP + 反入侵 + Prompt注入检测，681行 common.sh）
-
-### 指南
-
-- [[desktop-quickstart]] — 下载 → 登录 → 体验四大入口
+- [[memory-vs-files]] — [[memory-store]] 与 [[file]] 都能给 Agent 提供数据，但用途相反：Memory 是跨 Session 持久积累的知识库…
+- [[tools-vs-skills]] — Tools 与 Skills 都扩展 [[agent]] 能力，但层次不同：Tools 是"能做什么"（可调用的原子操作）…
 
 ## QoderWork
 
 ### 实体
 
-- [[qw-task]] — 任务与产物（自然语言描述 → AI 执行 → 本地文件交付）
-- [[qw-skill]] — 技能（SKILL.md 封装可复用工作流）
-- [[qw-connector]] — 连接器（浏览器 / macOS 应用 / Microsoft 365 / 集成市场）
+- [[qw-connector]] — 外部系统桥梁：让 AI 操作浏览器、读写系统应用、对接 Microsoft 365 / 钉钉工作台，以及接入任意自定义 MCP 服务
+- [[qw-expert-kit]] — 把一个行业岗位的知识、工作流、数据连接和输出标准打包成一个 .zip 方案包，一键安装即让 AI 具备该岗位的专业能力 —— QoderWork…
+- [[qw-model]] — QoderWork 提供 5 个模型档位（旗舰 / 高级 / 标准 / Qwen3.7-Max / Qwen3.7-Plus）…
+- [[qw-skill]] — 一次定义、反复触发的工作指南，让 QoderWork 在面对特定任务时遵循固定步骤和格式
+- [[qw-task]] — QoderWork 的核心交互单元：自然语言描述目标 → AI 规划执行 → 交付产物文件
+- [[qw-workbench-design]] — AI 原生的「设计即代码」无限画布：自然语言描述需求 → Questions 对齐意图 → Design Plan 确认方向 → 画布生成可运行工程文件…
+- [[qw-workbench-slides]] — 面向演示文稿的垂类工作台：右侧画布变成 16:9 HTML 幻灯片工作区，大纲是不可跳过的确认关卡，成品可导出 PPTX / PDF / HTML…
+- [[qw-workbench-writing]] — 面向长文场景的垂类工作台：产物以 Markdown 落到本地 outputs/ 目录，每轮迭代保留为可回溯版本…
+- [[qw-workbench]] — 工作台是 QoderWork 的任务运行模式：同一个输入框，切换工作台就切换了工具组合、默认提示、右侧画布形态与产物格式——「通用」交付文件…
 
 ### 概念
 
-- [[qw-computer-use]] — 电脑操控（截屏感知 + 鼠标键盘操控桌面应用）
-- [[qw-awareness]] — 意识系统（跨会话记忆 + 协作风格个性化）
-- [[qw-scheduled-task]] — 定时任务（本地调度自动执行）
-- [[qw-im-channel]] — IM 频道（钉钉/飞书/微信/企微接入）
+- [[qw-app-snapshot]] — 全局快捷键一按，同时捕获最前方应用的截图 + 可读文本并插入输入框——把"看到问题"直接变成"开始提问"。目前为 Beta
+- [[qw-awareness]] — QoderWork 的跨会话记忆与个性化系统——持续记录偏好和工作习惯，让每次新对话带着完整上下文
+- [[qw-computer-use]] — 让 QoderWork 直接"看到"和"操控"桌面屏幕——在图形界面中完成没有 API 的应用操作
+- [[qw-file-management]] — 「工作文件夹」是 QoderWork 处理本地文件的核心机制：一个任务绑一个目录、只访问授权范围、删除只进回收站、产物直接落盘成真实文件
+- [[qw-hooks]] — QoderWork 的确定性执行拦截机制：12 个生命周期事件、仅 command 一种 handler…
+- [[qw-im-channel]] — 接入钉钉/飞书/微信/Slack/WhatsApp 等 7 个 IM 平台，在聊天窗口中直接 @AI 执行任务、接收结果…
+- [[qw-memory]] — QoderWork 的跨会话记忆与个性化引擎：两个总开关 + 6 个记忆文件 + 本地检索索引 + 备份恢复，让每个新任务都带着完整上下文开始
+- [[qw-scheduled-task]] — 让 QoderWork 从「你问它才动」变成「到点自己干」——本地调度的自动化任务执行
+- [[qw-task-lifecycle]] — 任务是 QoderWork 被保存的最小工作单元：从「新任务」白纸起，经草稿自动留存 → 三态执行 → 侧边栏分区管理 → 归档，全程无需手动「保存」
+- [[qw-ui]] — 主界面 = 侧边栏 + 中央区域 + 任务监控面板；输入框是唯一指令入口，+ / @ / / 三个符号分别接入附件、已有对象、技能指令
+- [[qw-voice-input]] — 默认按住 Fn 即可口述指令，依赖操作系统内置语音识别引擎，转录后仍可编辑再发送。支持独立于主窗口的屏幕底部悬浮窗
 
 ### 指南
 
-- [[qw-quickstart]] — 下载 → 登录 → 跑通第一个任务
+- [[qw-install]] — macOS 需 14+，Windows 需 10 64-bit+，均约 500 MB；Windows 提供系统版 / 用户版两种安装包（后者免管理员权限）…
+- [[qw-mcp-guide]] — 四步接入任意 MCP 服务：市场取配置 → 「扩展 → 连接器 → + 添加」→ 粘 JSON 或手填 Streamable HTTP →…
+- [[qw-prompt-guide]] — 三条基本原则（说具体 / 给背景 / 一次一主题）+ 六个进阶技巧 + 四个可复制模板 + 五个反例对照——决定 QoderWork…
+- [[qw-quickstart]] — 下载 → 登录 → 认识界面 → 跑通第一个任务，5 分钟体验完整流程
+- [[qw-settings]] — 侧边栏底部 ⚙（或 ⌘, / Ctrl,）进入，三个分组：通用 / 扩展与集成 / 高级设置。四个「需新开会话生效」的开关、7 项 macOS 系统权限…
+- [[qw-skill-authoring]] — 两条创建路径（从满意任务中沉淀 / 对话共创）、一份 SKILL.md 格式（3 个 frontmatter 字段）…
+- [[qw-skill-marketplace]] — 能力市场是技能生态的发现与分发入口；本页给出「场景 → 推荐技能/套件」速查表，以及从个人 Skill 沉淀为团队专家套件的四步路径与实战案例
+- [[qw-use-cases]] — 从 5 个官方示例 + 25 个真实用户案例蒸馏出的「场景 → 做法」速查。核心方法论只有一条：整理文件夹 → 选定工作目录 → 结构化提示词 → 迭代…
 
 ### 对比
 
-- [[qw-vs-qoderwake]] — QoderWork vs QoderWake 跨产品对比
+- [[qw-vs-qoderwake]] — 两款桌面端 AI 产品的定位对比：个人工作助手 vs 本机部署的数字员工团队
+
+## QoderWake
+
+### 实体
+
+- [[connector]] — Waker 对接外部应用和 MCP 服务的桥梁——四种添加方式，凭据保存在受保护的环境变量中
+- [[role]] — 定义 Waker 岗位特性的模板——预置职能角色与可复用的自定义角色，自定义角色由 IDENTITY / PERSONA / BIBLE 三份身份卡描述
+- [[waker-daemon]] — QoderWake 的核心常驻服务进程，提供 Web 控制台（端口 19820）、进程生命周期管理、云端 Gateway 桥接…
+- [[waker-group]] — 多个 Waker 组成协作团队，由 Leader Waker 拆解任务、协调成员并汇总结果——2026-08 起归入 Chat 内的一种协作模式
+- [[waker-qa-specialist]] — QoderWake 官方重点示范的角色模板——把 IM 群聊接成客服/答疑入口，知识内直答、知识外转专家、确认后沉淀，形成可持续的答疑闭环
+- [[waker]] — QoderWake 的核心执行单元——本机部署的 AI 数字员工实例，具备岗位、名字、人设和专长
+
+### 概念
+
+- [[automated-trigger]] — 自动任务的三种触发方式——定时、事件驱动和 API 调用，支持混用最多 5 种触发器
+- [[qmind-knowledge]] — QoderWake 的内部知识管理系统，通过提案-审计-变更三阶段流程和 OCC（乐观并发控制）实现数字员工知识的协作编辑与版本化治理
+- [[task-types]] — QoderWake 的三种任务驱动模式——对话任务、自动任务和 WakerFlow，覆盖从即时交互到脚本化编排的全部场景
+- [[waker-data-model]] — QoderWake SQLite 数据库的 70 张表完整索引，揭示了数字员工平台的内部数据架构…
+- [[waker-flow]] — QoderWake 的多阶段流程编排引擎——用自然语言生成脚本化画布，把多个 Waker、并行分支和人工确认节点组织成可重复执行、可版本回滚的流程
+- [[waker-hook-lifecycle]] — QoderWake 数字员工的 8 阶段 Hook 注入链，是安全防护、记忆管理、上下文准备的核心执行机制…
+- [[waker-identity-system]] — QoderWake 为每个数字员工自动生成的角色定义文件体系，通过 9 份 Markdown 身份卡 + 自动生成的 plugin.json…
+- [[waker-memory]] — Waker 的长期记忆机制——跨会话保存稳定职责、偏好、规则和项目经验，分个人/项目两层，带时间线与版本回滚
+- [[waker-observability]] — QoderWake 的 6 层日志体系和可观测性架构，包含主日志、生命周期日志、对话链路 JSONL trace、崩溃日志…
+- [[waker-permission]] — 控制 Waker 能做什么、不能做什么——工具防护、文件防护、内置工具和模型安全四层安全机制
+- [[waker-plugin-system]] — QoderWake 的插件系统分为 Daemon 级和 Agent 级两层：Daemon 级管理触发器/扩展等平台能力…
+- [[waker-skills-integrations]] — Waker 能力扩展的三条通道——Skill（工作方法）、连接器（外部工具与 MCP）、IM 渠道（外部会话接入），三者入口不同、职责不同…
+- [[waker-task-board]] — 跨 Waker、跨任务来源的统一任务视图——查找任务、判断状态、处理待办和审批，但不能创建或强改任务
+- [[waker-tool-guard]] — QoderWake 的 LLM 工具调用安全防护系统，通过 28 条预置规则拦截危险 Shell 命令和网络请求，是数字员工安全运行的核心保障
+- [[waker-trigger-plugins]] — QoderWake 触发器系统的插件化实现，通过标准化的 qoderwake.plugin.v1 Schema 定义事件源…
+
+### 指南
+
+- [[waker-best-practices]] — 内容该放哪里、每个阶段必查什么、客服答疑场景如何持续运营——把官方"通用配置与运行"和"群聊答疑专家"两份实践指南合成一份可执行清单
+- [[waker-config-guide]] — 创建 Waker 后的全面配置——项目、技能、知识库、连接器、IM、权限和记忆的最佳实践
+- [[waker-quickstart]] — 从零开始：安装 QoderWake → 打开控制台 → 创建第一个数字员工 → 发送第一条任务
+- [[waker-settings]] — 偏好设置、系统设置、网络诊断、环境与设备、更新应用五组设置的可选值、生效范围与验证方法
+- [[waker-troubleshooting]] — 按现象查修复步骤——控制台、登录、Waker 无响应、自动任务、WakerFlow、任务看板、知识库、连接器、网络诊断、更新、日志与反馈的完整排查路径
+
+### 对比
+
+- [[cloud-agents-vs-qoderwake]] — Qoder 两大产品的选型指南——云端 API 驱动 vs 本地 GUI 驱动，根据场景选择合适的方案
+- [[task-types-comparison]] — 三种任务驱动方式的选型决策矩阵——根据场景特征选择最合适的驱动模式
+
+## 移动端与 Web
+
+### 实体
+
+- [[mob-app]] — Qoder 的「第二块屏」：手机 App、H5 与浏览器网页版三种入口，用同账号接管电脑上正在跑的任务，或直接在云端发起新任务。它不是移动开发环境…
+
+### 概念
+
+- [[mob-cloud-tasks]] — 不依赖本机：在手机 App 或浏览器网页版直接选云端环境 + GitHub 仓库分支发起任务，Qoder 在云端跑完…
+- [[mob-remote-control]] — 手机 App / H5 / 浏览器网页版用同账号「接管」你电脑上正在跑的 Qoder 任务：查看进度、审批关键操作、审核 Plan 方案。任务仍在本机执行…
+
+## 账号 / 团队 / 企业版
+
+### 实体
+
+- [[acct-credit]] — Qoder 的统一资源计量单位，用于衡量 AI 模型调用消耗的计算资源
+- [[acct-enterprise]] — Qoder 最高层级的组织版本，在 Teams 基础上增加群组、计费组、模型管控、专属市场、审计等企业治理能力
+- [[acct-service-account]] — 面向系统集成的非交互式调用主体，用于通过 OpenAPI 自动化访问组织数据
+- [[acct-team]] — Qoder 组织的基本运营单元，承载席位、成员、角色、域名与共享资源
+
+### 概念
+
+- [[acct-billing-model]] — Qoder 的订阅层级、用量计费、升降配规则与兑换码体系的全景说明
+- [[acct-enterprise-governance]] — Enterprise 版独有的审计、模型管控、市场管控与知识库管控四大治理支柱
+- [[acct-openapi]] — 面向组织管理自动化：通过 REST API 查询成员、用量与 AI 代码指标
+- [[acct-rbac]] — Qoder 组织的两层角色体系（Admin / Member）及其权限矩阵
+
+### 指南
+
+- [[acct-cost-optimization]] — 从方案选择、模型档位、资源池管理到用量监控，系统性降低 Credits 消耗
+- [[acct-team-setup]] — 端到端操作指南：创建组织 → 选择购买渠道 → 添加成员 → 配置安全 → 验证就绪
+
+### 对比
+
+- [[acct-tier-comparison]] — 帮助决策者选择最适合的 Qoder 订阅层级：体验版/Pro/Pro+/Ultra/Teams/Enterprise 全维度对比

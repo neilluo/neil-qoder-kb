@@ -1,71 +1,48 @@
 # 工具 vs 技能
 
-> 理解 Tools 和 Skills 的定位差异，正确选型。
+> Tools 与 Skills 都扩展 [[agent]] 能力，但层次不同：Tools 是"能做什么"（可调用的原子操作），Skills 是"怎么做得专业"（领域知识与流程）。
 
 ## 概述
 
-Tools 和 Skills 都扩展 Agent 的能力，但定位不同。Tools 是原子操作（读文件、执行命令），Skills 是领域知识模块（编码规范、审查流程）。两者互补，不是替代关系。
+[[tools]] 与 [[skill]] 都挂在 [[agent]] 上扩展能力，但层次不同：Tools 决定 Agent「能做什么」（运行时可调用的原子操作，受 `permission_policy` 管控），Skills 决定「怎么做得专业」（打包成 zip 的领域流程知识，本身不执行动作）。高质量 Agent 通常两者兼备，且都遵循「显式传入即整体覆盖」的更新语义。
 
-## 核心差异
+## 一句话区别
 
-| 维度 | Tools | Skills |
-|------|-------|--------|
-| 本质 | 可执行的原子操作 | 领域知识和流程指令 |
-| 粒度 | 单一动作 | 多步骤流程 |
-| 激活方式 | Agent 自主决定调用 | 按需激活 |
-| 配置位置 | Agent `tools[]` | Agent `skills[]` |
-| 权限控制 | 支持 `permission_policy` | 不支持 |
-| 运行时行为 | 平台执行并返回结果 | 注入为上下文指令 |
-| 版本管理 | 随 toolset 版本 | 每次上传新版本 |
-| 上传方式 | 内置 / JSON 定义 | ZIP 文件上传 |
+| 维度 | [[tools]]（工具） | [[skill]]（技能） |
+|------|------------------|-------------------|
+| 本质 | 运行时可调用的操作能力 | 结构化指令与流程知识（.zip 含 SKILL.md） |
+| 形态 | Agent `tools` 数组配置 | 上传 zip，Agent `skills` 数组绑定 |
+| 类型 | 内置工具集 `agent_toolset_20260401`、Browser Use `browser_toolset_20260714`（Beta）、MCP、custom | `source` 为 `custom`（自建）/ `qoder`（官方） |
+| 是否执行动作 | 是（内置/MCP 平台执行，custom 客户端执行） | 否（只提供做法指引，仍靠工具执行动作） |
+| 权限控制 | 有（`permission_policy` allow/ask/deny；Browser Use 不支持逐条设置权限） | 无（不直接执行） |
+| 激活方式 | 模型按需调用 | 模型按任务内容按需参考 |
+| 版本 | 工具集带日期后缀（`_20260401` / `_20260714`） | `POST /skills/{id}/versions` 追加版本；绑定可不传 `version`（跟随最新）或钉住某个版本号 |
 
-## 类比
+## 何时用哪个
 
-- **Tools** = 员工的工具箱（锤子、螺丝刀）
-- **Skills** = 员工的培训手册（操作规范、最佳实践）
+- **只需操作能力**（读写文件、跑命令、联网、调外部 API）→ 配 [[tools]]
+- **需要标准化专业流程**（代码审查步骤、报告模板、避坑清单）→ 建 [[skill]]
+- **两者组合**：Skill 描述"如何审查代码"，Tools 提供 `Read`/`Grep`/`Bash` 去执行——典型高质量 Agent 同时具备
 
-## 何时用 Tools
+## 与 system 提示词的关系
 
-- 需要 Agent 执行文件操作、命令执行
-- 需要访问外部 API（自定义工具 / MCP）
-- 需要精细的权限控制（allow/ask/deny）
+`system` 对所有任务生效（通用人设/约束）；Skill 是按需激活的专业模块。三者叠加：system（是谁）+ skills（怎么做专业活）+ tools（能动手做什么）。
 
-## 何时用 Skills
+## 两者的共同坑（2026-08-15）
 
-- 需要注入领域专业知识
-- 需要定义复杂的工作流程
-- 需要携带模板和示例文件
-- 对比 `system` 提示词：system 对所有任务生效，Skill 按需激活
-
-## 自定义工具 vs MCP 工具
-
-| 类型 | 执行方 | 前缀 | 暂停行为 |
-|------|--------|------|----------|
-| 内置工具 | 平台 | 无 | 按 permission_policy |
-| 自定义工具 | 客户端 | 无 | 总是暂停 (requires_action) |
-| MCP 工具 | MCP 服务器 | `mcp__` | 平台代理 |
-
-## 组合使用
-
-```json
-{
-  "tools": [
-    {"type": "agent_toolset_20260401", "enabled_tools": ["Read", "Write", "Bash"]},
-    {"type": "custom", "name": "lookup_order", "description": "查订单", "input_schema": {...}}
-  ],
-  "skills": [{"type": "custom", "skill_id": "skill_xxx"}]
-}
-```
+- **都是整体覆盖语义**：更新 Agent 时显式传 `tools` 或 `skills` 会**整体替换**，必须一次传全集（并带 `version` 做 OCC，见 [[occ-versioning]]）。
+- **包体上限**：Skill zip 与解压后各自 ≤ 50 MB（超限 413）；Forward Mode 下 `file` 解码后 ≤ 50 MiB。
 
 ## 交叉引用
 
-- [[agent]] — Tools 和 Skills 都配置在 Agent 上
-- [[skill]] — Skill 详细说明
-- [[permission-model]] — 工具权限策略
-- [[event]] — 自定义工具的事件交互
+- [[tools]] — 内置/MCP/自定义工具与权限
+- [[skill]] — 技能包格式与绑定；[[agent]] — 两者的配置载体
+- [[permission-model]] — 工具权限；[[occ-versioning]] — 更新 Agent 的乐观并发
+- [[cli-tool-mcp]] — QoderCLI 的 MCP 对照
 
 ## 来源
 
-- raw/cloud-agents/tools.md [official-docs] 2026-06-21
-- raw/cloud-agents/skills.md [official-docs] 2026-06-21
-- raw/cloud-agents/permission-policies.md [official-docs] 2026-06-21
+- raw/cloud-agents/tools.md [official-docs] 2026-08-15
+- raw/cloud-agents/skills.md [official-docs] 2026-08-15
+- raw/cloud-agents/api/agents/schemas.md [official-docs] 2026-08-15
+- raw/cloud-agents/api/skills/schemas.md [official-docs] 2026-08-15

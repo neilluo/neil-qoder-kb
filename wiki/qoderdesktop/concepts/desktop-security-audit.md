@@ -8,7 +8,9 @@
 
 核心脚本 `common.sh`（681 行）被所有 Hook 脚本共享调用。
 
-## 目录结构
+## 详细内容
+
+### 目录结构
 
 ```
 ~/.qoder/hooks/
@@ -23,16 +25,16 @@
 └── Notification.sh                # Agent 通知捕获
 ```
 
-## 三重安全检测
+### 三重安全检测
 
-### 1. DLP（Data Loss Prevention）— 数据防泄漏
+#### 1. DLP（Data Loss Prevention）— 数据防泄漏
 
 检测 Agent 是否尝试将敏感数据外传：
 - 检查输出中是否包含 API 密钥模式（AWS / GCP / Azure / GitHub Token 等）
 - 检查文件操作目标是否为敏感路径（~/.ssh / ~/.aws / ~/.kube）
 - 检查网络请求是否包含凭据参数
 
-### 2. Anti-Intrusion — 反入侵检测
+#### 2. Anti-Intrusion — 反入侵检测
 
 检测 Agent 是否执行恶意操作：
 - **反弹 Shell 检测**：nc/bash -i/python -c 等反弹模式
@@ -40,14 +42,14 @@
 - **凭据窃取检测**：cat ~/.ssh/id_rsa、export TOKEN= 等模式
 - **提权检测**：sudo、su、chmod 4755（SUID）
 
-### 3. AIGC Injection — Prompt 注入检测
+#### 3. AIGC Injection — Prompt 注入检测
 
 在 `UserPromptSubmit.sh` 中检测：
 - 用户输入是否包含系统指令覆盖尝试
 - 是否包含角色扮演攻击（"Ignore previous instructions"）
 - 是否包含内网地址泄漏
 
-## Hook 事件覆盖
+### Hook 事件覆盖
 
 | Hook 文件 | 事件 | 检测内容 |
 |-----------|------|----------|
@@ -60,7 +62,7 @@
 | Stop.sh | 模型输出 | 输出捕获 + git 安全检查 |
 | Notification.sh | Agent 通知 | 通知内容捕获 |
 
-## common.sh 核心函数
+### common.sh 核心函数
 
 | 函数 | 说明 |
 |------|------|
@@ -73,7 +75,7 @@
 | audit_log | 统一审计日志写入 |
 | call_security_api | 调用安全检测 API |
 
-## 与其他安全机制的关系
+### 与其他安全机制的关系
 
 ```
 用户输入 → UserPromptSubmit Hook（Injection 检测）
@@ -94,12 +96,18 @@ PostToolUse Hook（审计日志）
 - [[waker-tool-guard]]：正则匹配为主，面向常见危险命令（rm/mv/sudo）
 - 两者在 QoderWake 中**叠加生效**（双重防护）
 
-## 与 QoderCLI 的关系
+### 与 QoderCLI 的关系
 
 Desktop Hook 脚本和 CLI Hook 共享 `~/.qoder/hooks/` 目录：
 - Desktop IDE 和 CLI 使用相同的 Hook 引擎
 - Desktop 的 [[desktop-hook-system]] 文档标注 "IDE/JB插件与 CLI 共享配置文件"
-- 实际部署的 Hook 脚本数（8个）远超官方文档描述的事件数（4个）
+- 实际部署的 8 个脚本（`PreToolUse` / `PostToolUse` / `PostToolUseFailure` / `UserPromptSubmit` / `SessionStart` / `SessionEnd` / `Stop` / `Notification`）**全部落在官方现已公开的 12 个事件之内**，逆向发现的事件覆盖已被官方文档追认
+
+### 与官方文档的对照现状
+
+本页是**逆向分析成果**，官网没有对应文档页 —— `~/.qoder/hooks/` 下的 `common.sh` 与 8 个脚本是随客户端下发的默认安全实现，不在公开文档范围内。
+
+2026-08 的官方 Hooks 文档已把事件集扩到 12 个（见 [[desktop-hook-system]]），本页早期记录的"实际脚本数超过文档事件数"这一差距**已消失**；但**脚本内部的三重检测逻辑与 `common.sh` 的 8 个函数仍无任何官方文档描述**，本页结论继续有效。
 
 ## 交叉引用
 

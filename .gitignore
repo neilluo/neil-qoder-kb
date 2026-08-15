@@ -3,3 +3,7 @@
 
 # OS
 .DS_Store
+
+# sync-docs.sh 生成的一次性产物（每次同步重写，无需入库）
+.sync-report.md
+.tmp-sync/

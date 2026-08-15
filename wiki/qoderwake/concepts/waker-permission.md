@@ -1,12 +1,27 @@
 # Waker Permission（权限模型）
 
-> 控制 Waker 能做什么、不能做什么——工具防护、文件防护和内置工具策略三层安全机制。
+> 控制 Waker 能做什么、不能做什么——工具防护、文件防护、内置工具和模型安全四层安全机制。
 
 ## 概述
 
-QoderWake 的权限模型通过三层防护机制（工具防护 + 文件防护 + 内置工具策略）确保数字员工在安全边界内运行。高危操作触发审批卡片，需用户明确允许或拒绝。
+QoderWake 的权限页（**Waker 详情 →「权限」**）当前包含四项：**工具防护、文件防护、内置工具、模型安全**。高危操作触发审批卡片，需用户明确允许或拒绝。
+
+> ⚠️ **变更**：2026-08 官方文档将权限页从三项扩展为四项，新增「**模型安全**」。 [official-docs]
 
 ## 详细内容
+
+### 官方推荐配置顺序
+
+1. 先明确 Waker 的职责和必须执行的操作
+2. 在**文件防护**中只开放任务需要的目录范围
+3. 在**工具防护和内置工具**中只保留必要工具
+4. 在**模型安全**中按组织要求配置可用范围
+5. 保存后执行**只读测试任务**
+6. 再执行一次需要授权的操作，确认高风险动作会被阻止或请求确认
+
+**完成判断**：普通授权范围内的任务可以完成；越界访问、高风险工具或受限操作会按规则阻止或要求确认。
+
+> ⚠️ 生产目录、敏感数据和外部写入操作应采用最小权限。**遇到任务失败时，不要先关闭所有防护**；应根据失败提示补充完成任务所需的最小权限。
 
 ### 工具防护
 
@@ -31,6 +46,10 @@ QoderWake 的权限模型通过三层防护机制（工具防护 + 文件防护 
 - **允许**：无需确认直接执行
 - **询问**：执行前弹出审批卡片
 - **禁用**：完全不可使用
+
+### 模型安全（2026-08 新增）
+
+权限页的第四项，用于按组织要求配置 Waker 可用的**模型范围**。官方文档只给出了该项的存在、入口位置和配置顺序（第 4 步），**未公开具体可选项、默认值或与对话中「切换 AI 模型」的优先关系**。逆向分析也尚未定位到对应的本地配置字段。 [official-docs]（存在性）/ 待澄清（具体语义）
 
 ### 审批交互
 
@@ -61,6 +80,8 @@ PostToolUse Hook
 ```
 
 ### 三层防护叠加
+
+> 注意区分：上方「四项」是**界面上的配置入口**（官方）；下表「三层」是**实现层的拦截机制**（逆向），两者不是同一维度。
 
 | 层次 | 机制 | 来源 | 规则数 |
 |------|------|------|--------|
@@ -96,11 +117,14 @@ Daemon 内部权限检查端点，被 `qoderwake_permission_guard` Hook 调用�
 - [[permission-model]] — Cloud Agents 中的权限策略模型（allow/ask/deny）
 - [[cli-permission-model]] — QoderCLI 的 5 种权限模式（底层引擎）
 - [[waker-config-guide]] — 权限配置实践指南
+- [[waker-best-practices]] — 最小权限与安全底线
+- [[waker-troubleshooting]] — 权限导致的任务失败排查
 - [[automated-trigger]] — 自动任务场景下的权限控制
 
 ## 来源
 
-- raw/qoderwake/manage-wakers.md [official-docs] 2026-06-28
+- raw/qoderwake/manage-wakers.md（「配置权限」章节，四项防护与推荐顺序） [official-docs] 2026-08-15
+- raw/qoderwake/best-practices.md（最小权限原则） [official-docs] 2026-08-15
 - ~/.qoderwake/resources/security/tool-guard-rules/dangerous_shell_commands.json [reverse-engineering] 2026-06-30
 - ~/.qoderwake/data/workers/<id>/.qoder-plugin/hooks/hooks.json [reverse-engineering] 2026-06-30
 - ~/.qoderwake/config/feature-config.json [reverse-engineering] 2026-06-30

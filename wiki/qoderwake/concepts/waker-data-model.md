@@ -6,7 +6,21 @@
 
 QoderWake 使用 SQLite（默认）或 PostgreSQL 作为统一数据存储，位于 `~/.qoderwake/data/store/qoderwake.sqlite`。70 张表按功能分为 8 大模块，反映了平台的完整内部架构。
 
-## 核心领域（Core）
+## 官方文档校验（2026-08-15）
+
+本页是全库中**官方佐证最少**的一页：2026-08 新增的 6 份官方文档全部未提及数据库、表结构或存储后端。但有两条间接佐证：
+
+| 逆向结论 | 官方依据 | 结果 |
+|----------|----------|------|
+| 数据根目录为 `~/.qoderwake/`，可通过环境变量覆盖 | `troubleshooting.md` 给出 `${QODERWAKE_HOME:-$HOME/.qoderwake}/logs/...`；`installation.md` 提到 `~/.qoderwake/bin/qoderwake` | 路径根升 **[official-docs]** |
+| 平台数据包含知识库绑定、工作流、触发器、人机确认等领域 | 官方各页均有对应功能（知识库绑定 / WakerFlow / 触发方式 / 人工确认节点） | **领域划分**升 [official-docs]，**表名与字段全部保持 [reverse-engineering]** |
+| 70 张表的具体清单、字段、存储后端切换（SQLite / PostgreSQL） | 官方零提及 | 保持 **[reverse-engineering]** |
+
+> ⚠️ **使用本页时的告诫**：表结构是内部实现细节，官方从未承诺稳定性。官方提供的可靠观测面是 Web Console、`qoderwake status` 与 `qoderwake log`（见 [[waker-observability]]），**不建议写脚本直接读写 SQLite**。本页的价值在于理解架构，而非作为集成接口。 [inferred]
+
+## 详细内容
+
+### 核心领域（Core）
 
 | 表名 | 职责 | 关键字段 |
 |------|------|----------|
@@ -18,7 +32,7 @@ QoderWake 使用 SQLite（默认）或 PostgreSQL 作为统一数据存储，位
 | project_usages | 项目使用记录 | agent_id, project_id, last_used |
 | mcps | MCP 服务器 | URL、认证、工具列表 |
 
-## 调度引擎（Triggers）
+### 调度引擎（Triggers）
 
 | 表名 | 职责 | 关键字段 |
 |------|------|----------|
@@ -32,7 +46,7 @@ QoderWake 使用 SQLite（默认）或 PostgreSQL 作为统一数据存储，位
 - `dedupe_key`：UNIQUE 约束实现幂等去重
 - `dispatch_mode`：direct（立即）/ queued（排队）
 
-## 任务编排（Missions）
+### 任务编排（Missions）
 
 | 表名 | 职责 | 关键字段 |
 |------|------|----------|
@@ -40,7 +54,7 @@ QoderWake 使用 SQLite（默认）或 PostgreSQL 作为统一数据存储，位
 | plan_tasks | 计划任务 | 依赖关系、执行顺序 |
 | role_runs | 角色执行 | 角色类型、执行结果 |
 
-## 工作流引擎（Workflow）
+### 工作流引擎（Workflow）
 
 | 表名 | 职责 | 关键字段 |
 |------|------|----------|
@@ -57,7 +71,7 @@ QoderWake 使用 SQLite（默认）或 PostgreSQL 作为统一数据存储，位
 - `retry_source_run_id`：重试关联源运行
 - `generation_session_id`：记录哪个 session 生成了此工作流
 
-## QMind 知识管理
+### QMind 知识管理
 
 | 表名 | 职责 | 关键字段 |
 |------|------|----------|
@@ -69,7 +83,7 @@ QoderWake 使用 SQLite（默认）或 PostgreSQL 作为统一数据存储，位
 
 详见 [[qmind-knowledge]]。
 
-## 团队协作（Team Groups V3）
+### 团队协作（Team Groups V3）
 
 | 表名 | 职责 |
 |------|------|
@@ -82,7 +96,7 @@ QoderWake 使用 SQLite（默认）或 PostgreSQL 作为统一数据存储，位
 | team_group_mission_links_v3 | 任务链接 |
 | team_mailbox_items | 团队邮箱 |
 
-## 人机交互与验证
+### 人机交互与验证
 
 | 表名 | 职责 |
 |------|------|
@@ -95,7 +109,7 @@ QoderWake 使用 SQLite（默认）或 PostgreSQL 作为统一数据存储，位
 | leader_model_invocations | Leader 模型调用 |
 | leader_sdk_messages | Leader SDK 消息 |
 
-## 基础设施
+### 基础设施
 
 | 表名 | 职责 |
 |------|------|
@@ -111,7 +125,7 @@ QoderWake 使用 SQLite（默认）或 PostgreSQL 作为统一数据存储，位
 | event_delivery_outbox | 事件投递外发 |
 | data_migration_state | 数据迁移状态 |
 
-## 存储后端切换
+### 存储后端切换
 
 ```json
 // settings.json
@@ -136,5 +150,6 @@ QoderWake 使用 SQLite（默认）或 PostgreSQL 作为统一数据存储，位
 
 ## 来源
 
+- raw/qoderwake/troubleshooting.md、installation.md [official-docs] 2026-08-15（仅佐证数据根目录与 `QODERWAKE_HOME`）
 - ~/.qoderwake/data/store/qoderwake.sqlite (sqlite3 .schema) [reverse-engineering] 2026-06-30
 - ~/.qoderwake/config/settings.sample.json [reverse-engineering] 2026-06-30

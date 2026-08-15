@@ -6,7 +6,9 @@
 
 QoderCLI 是本地终端 AI Coding Agent，Cloud Agents 是云端托管 API 服务。两者互补而非替代：CLI 适合交互式开发，Cloud Agents 适合后端集成和自动化流水线。
 
-## 定位对比
+## 详细内容
+
+### 定位对比
 
 | 维度 | QoderCLI | Cloud Agents |
 |------|----------|--------------|
@@ -16,7 +18,7 @@ QoderCLI 是本地终端 AI Coding Agent，Cloud Agents 是云端托管 API 服�
 | 状态管理 | 本地会话 + AGENTS.md | 云端 Session + Memory Store |
 | 工具执行 | 本地 shell + MCP | 容器内工具 + MCP |
 
-## 能力矩阵
+### 能力矩阵
 
 | 能力 | CLI | Cloud Agents |
 |------|-----|--------------|
@@ -26,20 +28,25 @@ QoderCLI 是本地终端 AI Coding Agent，Cloud Agents 是云端托管 API 服�
 | 记忆持久化 | AGENTS.md + 自动记忆 | Memory Store API |
 | 权限控制 | 5 种模式 + 规则 | Permission Policies |
 | 扩展机制 | Skills / Plugins / Subagents / Hooks | Tools / Skills / Managed Agents |
-| 多 Agent | Subagent 并发 + 工作流 | Managed Agents (Coordinator) |
+| 多 Agent | Subagent 并发 + Agent Teams + 工作流 | Managed Agents (Coordinator) |
+| 隔离沙箱 | 6 种本地沙箱后端 + 网络隔离 | 容器原生隔离 |
+| 代码库知识 | 知识库 + Repo Wiki | Memory Store |
+| CI 集成 | Qoder Action + Print Mode | REST API |
+| 用量观测 | `/usage` + Insights | API 计费报表 |
 | 远程执行 | --remote (Cloud Mode) | 原生云端执行 |
 | 成本计费 | Credits（按模型档位） | API 调用计费 |
 
-## 互通机制
+### 互通机制
 
 | 机制 | 说明 |
 |------|------|
-| `--remote` | CLI 一键启动 Cloud Session |
-| `/remote-env` | CLI 选择云端环境 |
+| `--remote` | CLI 一键启动 Cloud Session（**读的是云端 GitHub 项目，不上传本地工作区**） |
+| `/remote-env` | CLI 选择云端环境，写入用户级 `remote.defaultCloudEnvironmentId` |
 | Cloud Agents SDK | 编程方式创建和管理 Session |
-| ACP 协议 | CLI 被集成为 Agent 后端 |
+| ACP 协议 | CLI 被集成为 Agent 后端（仅 4 个斜杠命令） |
+| Qoder Action | CI 流水线中调用 CLI |
 
-## 选型建议
+### 选型建议
 
 | 场景 | 推荐 |
 |------|------|
@@ -48,7 +55,8 @@ QoderCLI 是本地终端 AI Coding Agent，Cloud Agents 是云端托管 API 服�
 | 构建 AI 产品（SaaS） | Cloud Agents |
 | 长时后台任务 | Cloud Mode 或 Cloud Agents |
 | 移动端控制 | QoderCLI + Remote Control |
-| 定时自动执行 | Cloud Agents Deployments |
+| 定时自动执行 | Cloud Agents Deployments（CLI 内置定时任务**循环任务 7 天自动过期**，不适合长期） |
+| GitHub PR 自动审查 | Qoder Action（CLI 侧） |
 
 ## 交叉引用
 
@@ -58,9 +66,15 @@ QoderCLI 是本地终端 AI Coding Agent，Cloud Agents 是云端托管 API 服�
 - [[skill]] — Cloud Agents 的 Skill
 - [[cli-permission-model]] — CLI 的权限模型
 - [[permission-model]] — Cloud Agents 的权限策略
+- [[cli-agent-team]] — CLI 的多 Agent 团队协作
+- [[cli-sandbox-network]] — CLI 的本地沙箱与网络隔离
+- [[cli-qoder-action]] — CLI 的 CI 集成方案
+- [[cli-knowledge-repo-wiki]] — CLI 的代码库知识能力
 - [[cloud-agents-vs-qoderwake]] — Cloud Agents vs QoderWake 对比
 
 ## 来源
 
-- raw/qodercli/cloud-mode.md [official-docs]
+- raw/qodercli/cloud-mode.md [official-docs] 2026-08-15
+- raw/qodercli/remote-control.md [official-docs] 2026-08-15
+- raw/qodercli/qoder-action.md [official-docs] 2026-08-15
 - raw/cloud-agents/overview.md [official-docs]
